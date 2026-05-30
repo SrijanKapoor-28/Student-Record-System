@@ -1,0 +1,32 @@
+[
+    {
+        "name": "Srijan",
+        "roll_no": "01",
+        "math": 45.0,
+        "english": 45.0,
+        "chemistry": 50.0,
+        "physics": 45.0,
+        "total": 180.0,
+        "avg": 45.0
+    },
+    {
+        "name": "Srijan",
+        "roll_no": "01",
+        "math": 45.0,
+        "english": 45.0,
+        "chemistry": 45.0,
+        "physics": 45.0,
+        "total": 180.0,
+        "avg": 45.0
+    },
+    {
+        "name": "Srijan",
+        "roll_no": "01",
+        "math": 58.0,
+        "english": 89.0,
+        "chemistry": 78.0,
+        "physics": 78.0,
+        "total": 303.0,
+        "avg": 75.8
+    }
+]
