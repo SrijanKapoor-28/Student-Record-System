@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>Performance Analysis - Student Record System</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+    rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+    rel="stylesheet" />
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-container": "#57657b",
+            "secondary": "#515f74",
+            "surface-container-low": "#f2f4f6",
+            "on-primary-fixed-variant": "#3f465c",
+            "on-tertiary-container": "#188ace",
+            "surface-container-lowest": "#ffffff",
+            "secondary-fixed": "#d5e3fd",
+            "tertiary": "#000000",
+            "secondary-container": "#d5e3fd",
+            "surface-container-highest": "#e0e3e5",
+            "on-error": "#ffffff",
+            "surface": "#f7f9fb",
+            "inverse-primary": "#bec6e0",
+            "surface-variant": "#e0e3e5",
+            "secondary-fixed-dim": "#b9c7e0",
+            "error": "#ba1a1a",
+            "surface-dim": "#d8dadc",
+            "on-primary-container": "#7c839b",
+            "inverse-on-surface": "#eff1f3",
+            "surface-container": "#eceef0",
+            "primary-container": "#131b2e",
+            "on-secondary-fixed-variant": "#3a485c",
+            "on-primary-fixed": "#131b2e",
+            "surface-container-high": "#e6e8ea",
+            "on-tertiary": "#ffffff",
+            "outline-variant": "#c6c6cd",
+            "primary-fixed": "#dae2fd",
+            "on-primary": "#ffffff",
+            "outline": "#76777d",
+            "primary-fixed-dim": "#bec6e0",
+            "surface-bright": "#f7f9fb",
+            "primary": "#000000",
+            "error-container": "#ffdad6",
+            "on-background": "#191c1e",
+            "tertiary-container": "#001d31",
+            "on-secondary-fixed": "#0d1c2f",
+            "on-secondary": "#ffffff",
+            "on-tertiary-fixed-variant": "#004b73",
+            "background": "#f7f9fb",
+            "tertiary-fixed-dim": "#93ccff",
+            "on-surface-variant": "#45464d",
+            "surface-tint": "#565e74",
+            "on-error-container": "#93000a",
+            "inverse-surface": "#2d3133",
+            "tertiary-fixed": "#cce5ff",
+            "on-tertiary-fixed": "#001d31",
+            "on-surface": "#191c1e"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "sm": "8px",
+            "base": "4px",
+            "xs": "4px",
+            "margin-desktop": "32px",
+            "lg": "24px",
+            "gutter": "16px",
+            "xl": "32px",
+            "max-width": "1440px",
+            "margin-mobile": "16px",
+            "md": "16px"
+          },
+          "fontFamily": {
+            "label-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "code": ["jetbrainsMono"],
+            "headline-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "label-md": ["Inter"],
+            "body-md": ["Inter"]
+          },
+          "fontSize": {
+            "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "code": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        },
+      },
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f7f9fb;
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #e0e3e5;
+      border-radius: 10px;
+    }
+  </style>
+  <style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+
+<body class="bg-surface text-on-surface">
+  <!-- TopAppBar -->
+  <header
+    class="fixed top-0 w-full bg-surface dark:bg-background border-b border-outline-variant dark:border-outline flex justify-between items-center px-margin-desktop h-16 w-full z-40">
+    <div class="flex items-center gap-sm">
+      <span class="material-symbols-outlined text-primary" data-icon="school">school</span>
+      <h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-on-primary-fixed">Student Record
+        System</h1>
+    </div>
+    <div class="flex items-center gap-gutter">
+      <div class="hidden md:flex gap-gutter">
+        <nav class="flex items-center gap-gutter">
+          <a class="text-primary dark:text-on-primary-fixed font-bold border-b-2 border-primary font-label-md text-label-md px-3 py-1"
+            href="/analysis">Performance Analysis</a>
+          <a class="text-on-surface-variant dark:text-outline font-label-md text-label-md hover:bg-surface-container-low transition-colors px-3 py-1 rounded-full"
+            href="/class-performance">Class Performance</a>
+        </nav>
+      </div>
+      <div class="flex gap-4 items-center">
+        <a href="/logout" class="text-error font-label-md text-label-md hover:underline">Logout</a>
+        <img alt="User Avatar" class="w-8 h-8 rounded-full bg-surface-container-highest border border-outline-variant"
+          src="https://lh3.googleusercontent.com/aida-public/AB6AXuC7SSQ5AlrAJj-GLajrY693eFdF-v8ZvwXzaC6_FGr5v0VJ0OPbTfoFCuiF_WTX1G4oi8HCmPY8IrF3fI7LURKnLLz4jLXGxISnV6sfOeOwl7TNm_T5p5b9NwL6m2PoZD36oU1JI2B46tkQlKwHxaM-ETNcQGt-0AZQQ5TmMvksAJ2PLzKOVD3vpmvWzKJRmfqm2ZXkkcQDLyZ41wtVXaJMoUD0l70wt5UsbyoqAybtvbh0U1Jc3G3inMyZLZnrad6pgcwqSvUzVts" />
+      </div>
+    </div>
+  </header>
+  <!-- Navigation Drawer (Desktop Only) -->
+  <aside
+    class="fixed left-0 top-0 h-full w-64 bg-surface dark:bg-background border-r border-outline-variant dark:border-outline hidden md:flex flex-col pt-20 pb-4">
+    <div class="px-6 mb-6">
+      <span class="font-headline-sm text-headline-sm font-bold text-primary uppercase tracking-tight">Academic
+        Portal</span>
+    </div>
+    <nav class="flex-1 space-y-1">
+      <a class="bg-secondary-container dark:bg-primary-container text-on-secondary-container dark:text-on-primary-container rounded-full mx-2 my-1 px-4 py-3 flex items-center gap-3 font-label-md text-label-md"
+        href="/analysis">
+        <span class="material-symbols-outlined" data-icon="analytics"
+          style="font-variation-settings: 'FILL' 1;">analytics</span>
+        <span>Performance Analysis</span>
+      </a>
+      <a class="text-on-surface-variant dark:text-outline mx-2 my-1 px-4 py-3 flex items-center gap-3 hover:bg-surface-container-high dark:hover:bg-surface-variant rounded-full transition-all duration-200 ease-in-out font-label-md text-label-md"
+        href="/class-performance">
+        <span class="material-symbols-outlined" data-icon="groups">groups</span>
+        <span>Class Performance</span>
+      </a>
+    </nav>
+  </aside>
+  <!-- Main Content Canvas -->
+  <main class="md:ml-64 pt-24 pb-20 md:pb-10 px-margin-mobile md:px-margin-desktop max-w-max-width mx-auto">
+    <!-- Header Section -->
+    <div class="mb-lg flex flex-col md:flex-row md:items-end justify-between gap-md">
+      <div>
+        <h2 class="font-headline-lg text-headline-lg text-primary tracking-tight">Performance Analysis</h2>
+        <p class="text-on-surface-variant font-body-md text-body-md mt-base">Detailed breakdown of institutional
+          academic standing for Spring 2024.</p>
+      </div>
+      <div class="flex gap-gutter">
+        <a href="/sendmarks"
+          class="flex items-center gap-xs px-md py-sm bg-surface-container-highest rounded-lg text-primary font-label-md text-label-md hover:bg-outline-variant transition-colors">
+          <span class="material-symbols-outlined text-[18px]" data-icon="arrow_back">arrow_back</span>
+          Back to Entry
+        </a>
+        <a href="/{{ plot_path }}" download="analysis.png"
+          class="flex items-center gap-xs px-md py-sm bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:opacity-90 transition-opacity">
+          <span class="material-symbols-outlined text-[18px]" data-icon="download">download</span>
+          Download PNG
+        </a>
+      </div>
+    </div>
+    {% if latest_name and latest_name != 'None' %}
+    <div class="mb-xl">
+      <p class="font-headline-sm text-headline-sm font-bold text-primary">Last update : {{ latest_name }} ({{
+        latest_roll }})</p>
+    </div>
+    {% endif %}
+    <!-- Metric Cards Grid (Bento Style) -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-gutter mb-xl">
+      <!-- Global Avg -->
+      <div
+        class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex justify-between items-start">
+            <span class="text-on-surface-variant font-label-sm text-label-sm uppercase">Average</span>
+            <span class="material-symbols-outlined text-on-tertiary-container"
+              data-icon="trending_up">trending_up</span>
+          </div>
+          <div class="font-headline-lg text-headline-lg text-primary mt-sm">{{ avg }}%</div>
+        </div>
+        <div
+          class="mt-md flex items-center gap-xs text-[12px] text-on-tertiary-container bg-tertiary-fixed px-2 py-0.5 rounded-full w-fit">
+          <span class="font-bold">Performance</span>
+          <span>overall</span>
+        </div>
+      </div>
+      <!-- Highest -->
+      <div
+        class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex justify-between items-start">
+            <span class="text-on-surface-variant font-label-sm text-label-sm uppercase">Highest Mark</span>
+            <span class="material-symbols-outlined text-primary" data-icon="workspace_premium">workspace_premium</span>
+          </div>
+          <div class="font-headline-lg text-headline-lg text-primary mt-sm">{{ highest }}%</div>
+        </div>
+        <div class="mt-md font-label-sm text-label-sm text-on-surface-variant">Subject: {{ max_subject }}</div>
+      </div>
+      <!-- Lowest -->
+      <div
+        class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex justify-between items-start">
+            <span class="text-on-surface-variant font-label-sm text-label-sm uppercase">Lowest Mark</span>
+            <span class="material-symbols-outlined text-error" data-icon="warning">warning</span>
+          </div>
+          <div class="font-headline-lg text-headline-lg text-primary mt-sm">{{ lowest }}%</div>
+        </div>
+        <div class="mt-md font-label-sm text-label-sm text-on-surface-variant">Subject: {{ min_subject }}</div>
+      </div>
+      <!-- Total Students -->
+      <div
+        class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex justify-between items-start">
+            <span class="text-on-surface-variant font-label-sm text-label-sm uppercase">Subjects Assessed</span>
+            <span class="material-symbols-outlined text-secondary" data-icon="groups">groups</span>
+          </div>
+          <div class="font-headline-lg text-headline-lg text-primary mt-sm">4</div>
+        </div>
+        <div class="mt-md font-label-sm text-label-sm text-on-surface-variant">Core Subjects</div>
+      </div>
+    </div>
+    <!-- Main Analytics Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-xl items-stretch">
+      <!-- Detailed Subject Performance -->
+      <div class="lg:col-span-2 space-y-gutter">
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm">
+          <div
+            class="px-xl py-lg bg-surface-container-low border-b border-outline-variant flex justify-between items-center">
+            <h3 class="font-headline-sm text-headline-sm text-primary">Core Subject Breakdown</h3>
+            <span class="text-on-surface-variant font-label-sm text-label-sm"></span>
+          </div>
+          <div class="p-xl space-y-xl">
+            <!-- Maths -->
+            <div class="space-y-sm">
+              <div class="flex justify-between items-end">
+                <div>
+                  <h4 class="font-label-md text-label-md text-primary">Mathematics</h4>
+                  <p class="text-on-surface-variant font-body-md text-body-md">Calculus &amp; Linear Algebra Focus</p>
+                </div>
+                <div class="text-right">
+                  <span class="font-headline-sm text-headline-sm text-primary">{{ math }}%</span>
+                  <span class="block text-on-surface-variant font-label-sm text-label-sm">Your Score</span>
+                </div>
+              </div>
+              <div class="h-3 w-full bg-surface-container-high rounded-full overflow-hidden">
+                <div class="h-full bg-primary transition-all duration-1000" style="width: {{ math }}%;"></div>
+              </div>
+              <div class="flex gap-gutter pt-xs">
+                <span
+                  class="px-2 py-0.5 bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm rounded">Top
+                  5%</span>
+                <span
+                  class="px-2 py-0.5 bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm rounded">High
+                  Density</span>
+              </div>
+            </div>
+            <!-- English -->
+            <div class="space-y-sm">
+              <div class="flex justify-between items-end">
+                <div>
+                  <h4 class="font-label-md text-label-md text-primary">English Literature</h4>
+                  <p class="text-on-surface-variant font-body-md text-body-md">Comparative Essays &amp; Analysis</p>
+                </div>
+                <div class="text-right">
+                  <span class="font-headline-sm text-headline-sm text-primary">{{ english }}%</span>
+                  <span class="block text-on-surface-variant font-label-sm text-label-sm">Your Score</span>
+                </div>
+              </div>
+              <div class="h-3 w-full bg-surface-container-high rounded-full overflow-hidden">
+                <div class="h-full bg-secondary transition-all duration-1000" style="width: {{ english }}%;"></div>
+              </div>
+            </div>
+            <!-- Chemistry -->
+            <div class="space-y-sm">
+              <div class="flex justify-between items-end">
+                <div>
+                  <h4 class="font-label-md text-label-md text-primary">Chemistry</h4>
+                  <p class="text-on-surface-variant font-body-md text-body-md">Organic &amp; Industrial Principles</p>
+                </div>
+                <div class="text-right">
+                  <span class="font-headline-sm text-headline-sm text-primary">{{ chemistry }}%</span>
+                  <span class="block text-on-surface-variant font-label-sm text-label-sm">Your Score</span>
+                </div>
+              </div>
+              <div class="h-3 w-full bg-surface-container-high rounded-full overflow-hidden">
+                <div class="h-full bg-on-tertiary-container transition-all duration-1000"
+                  style="width: {{ chemistry }}%;"></div>
+              </div>
+            </div>
+            <!-- Physics -->
+            <div class="space-y-sm">
+              <div class="flex justify-between items-end">
+                <div>
+                  <h4 class="font-label-md text-label-md text-primary">Physics</h4>
+                  <p class="text-on-surface-variant font-body-md text-body-md">Quantum Mechanics &amp; Electrodynamics
+                  </p>
+                </div>
+                <div class="text-right">
+                  <span class="font-headline-sm text-headline-sm text-primary">{{ physics }}%</span>
+                  <span class="block text-on-surface-variant font-label-sm text-label-sm">Your Score</span>
+                </div>
+              </div>
+              <div class="h-3 w-full bg-surface-container-high rounded-full overflow-hidden">
+                <div class="h-full bg-primary transition-all duration-1000" style="width: {{ physics }}%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Distribution Chart Placeholder -->
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-xl shadow-sm">
+          <div class="flex justify-between items-start mb-lg">
+            <div>
+              <h3 class="font-headline-sm text-headline-sm text-primary">Performance Chart</h3>
+              <p class="text-on-surface-variant font-body-md text-body-md">Your scores across all core subjects</p>
+            </div>
+            <span class="material-symbols-outlined text-outline" data-icon="info">info</span>
+          </div>
+          <div class="w-full flex justify-center items-center overflow-hidden">
+            {% if plot_path %}
+            <img src="/{{ plot_path }}" alt="Performance Chart"
+              class="max-h-64 object-contain rounded-lg border border-outline-variant shadow-sm">
+            {% else %}
+            <p class="text-on-surface-variant">No data available to generate chart.</p>
+            {% endif %}
+          </div>
+          <div class="flex justify-between mt-sm text-on-surface-variant font-label-sm text-label-sm">
+            <span>Calculated with Numpy, Pandas, & Matplotlib</span>
+          </div>
+        </div>
+      </div>
+      <div class="relative h-full min-h-0">
+        <div class="lg:absolute lg:inset-0 flex flex-col gap-xl h-full">
+          <!-- Top Performers List -->
+          <div
+            class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden shrink-0">
+            <div
+              class="px-md py-sm bg-surface-container-low font-label-md text-label-md border-b border-outline-variant">
+              Top Performers
+            </div>
+            <div class="divide-y divide-outline-variant">
+              {% for performer in top_performers %}
+              <a href="/student/{{ performer.roll_no }}"
+                class="p-md flex items-center justify-between gap-md hover:bg-surface-container-low transition-colors group cursor-pointer">
+                <div>
+                  <h4 class="font-label-md text-label-md text-primary group-hover:underline">{{ performer.name }} ({{
+                    performer.roll_no }})</h4>
+                  <span class="text-on-surface-variant text-[12px]">Total: {{ performer.total }} • Avg: {{ performer.avg
+                    }}%</span>
+                </div>
+                <span
+                  class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:text-primary transition-colors">chevron_right</span>
+              </a>
+              {% else %}
+              <div class="p-md text-on-surface-variant text-sm">No performers data available yet.</div>
+              {% endfor %}
+            </div>
+          </div>
+          <!-- Registered Students List -->
+          <div
+            class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden flex flex-col flex-1 min-h-0">
+            <div
+              class="px-md py-sm bg-surface-container-low font-label-md text-label-md border-b border-outline-variant flex justify-between items-center shrink-0">
+              Registered Students
+              <span class="material-symbols-outlined text-outline" data-icon="groups">groups</span>
+            </div>
+            <div class="divide-y divide-outline-variant overflow-y-auto custom-scrollbar flex-1 min-h-0">
+              {% for student in all_students %}
+              <a href="/student/{{ student.roll_no }}"
+                class="p-md flex items-center justify-between gap-md hover:bg-surface-container-low transition-colors group cursor-pointer">
+                <div>
+                  <h4 class="font-label-md text-label-md text-primary group-hover:underline">{{ student.name }}</h4>
+                  <span class="text-on-surface-variant text-[12px]">Roll No: {{ student.roll_no }}</span>
+                </div>
+                <span
+                  class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:text-primary transition-colors">chevron_right</span>
+              </a>
+              {% else %}
+              <div class="p-md text-on-surface-variant text-sm">No students registered.</div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <!-- BottomNavBar (Mobile Only) -->
+  <nav
+    class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-16 px-4 pb-safe border-t border-outline-variant bg-surface dark:bg-background shadow-sm">
+    <a class="flex flex-col items-center justify-center text-primary dark:text-primary-fixed font-bold active:scale-95 transition-transform"
+      href="#">
+      <span class="material-symbols-outlined" data-icon="analytics"
+        style="font-variation-settings: 'FILL' 1;">analytics</span>
+      <span class="font-label-sm text-label-sm">Analysis</span>
+    </a>
+  </nav>
+  <!-- Micro-interaction script -->
+  <script>
+    document.querySelectorAll('button, a').forEach(elem => {
+      elem.addEventListener('click', (e) => {
+        const ripple = document.createElement('div');
+        ripple.className = 'ripple';
+        // Add minor interaction feedback
+      });
+    });
+
+    // Simple entrance animation for progress bars
+    window.addEventListener('DOMContentLoaded', () => {
+      const bars = document.querySelectorAll('.h-full.bg-primary, .h-full.bg-secondary, .h-full.bg-on-tertiary-container');
+      bars.forEach(bar => {
+        const targetWidth = bar.style.width;
+        bar.style.width = '0%';
+        setTimeout(() => {
+          bar.style.width = targetWidth;
+        }, 100);
+      });
+    });
+  </script>
+</body>
+
+</html>
