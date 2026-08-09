@@ -135,9 +135,19 @@
 <h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-on-primary-fixed">Student Record System</h1>
 </div>
 <div class="flex items-center gap-4">
-<div class="hidden md:flex gap-6 mr-6">
-<a class="font-label-md text-label-md text-primary dark:text-on-primary-fixed font-bold border-b-2 border-primary pb-1" href="/sendmarks">Data Entry</a>
-<a class="font-label-md text-label-md text-on-surface-variant dark:text-outline hover:bg-surface-container-low transition-colors px-2 rounded" href="/analysis">Performance Analysis</a>
+<div class="hidden md:flex gap-4 mr-6 items-center">
+<a class="font-label-md text-label-md text-primary dark:text-on-primary-fixed font-bold border-b-2 border-primary pb-1 flex items-center gap-1" href="/sendmarks">
+  <span class="material-symbols-outlined text-[18px]">edit_note</span> Data Entry
+</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-outline hover:bg-surface-container-low transition-colors px-2 py-1 rounded-full flex items-center gap-1" href="/analysis">
+  <span class="material-symbols-outlined text-[18px]">analytics</span> Performance Analysis
+</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-outline hover:bg-surface-container-low transition-colors px-2 py-1 rounded-full flex items-center gap-1" href="/class-performance">
+  <span class="material-symbols-outlined text-[18px]">groups</span> Class Performance
+</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-outline hover:bg-surface-container-low transition-colors px-2 py-1 rounded-full flex items-center gap-1" href="/all-students">
+  <span class="material-symbols-outlined text-[18px]">badge</span> All Students
+</a>
 </div>
 <div class="flex gap-4 items-center">
 <a href="/logout" class="text-error font-label-md text-label-md hover:underline">Logout</a>
@@ -160,6 +170,14 @@
 <a class="text-on-surface-variant dark:text-outline mx-2 my-1 px-4 py-3 flex items-center gap-3 hover:bg-surface-container-high dark:hover:bg-surface-variant rounded-full transition-all duration-200 ease-in-out" href="/analysis">
 <span class="material-symbols-outlined" data-icon="analytics">analytics</span>
 <span class="font-label-md text-label-md">Performance Analysis</span>
+</a>
+<a class="text-on-surface-variant dark:text-outline mx-2 my-1 px-4 py-3 flex items-center gap-3 hover:bg-surface-container-high dark:hover:bg-surface-variant rounded-full transition-all duration-200 ease-in-out" href="/class-performance">
+<span class="material-symbols-outlined" data-icon="groups">groups</span>
+<span class="font-label-md text-label-md">Class Performance</span>
+</a>
+<a class="text-on-surface-variant dark:text-outline mx-2 my-1 px-4 py-3 flex items-center gap-3 hover:bg-surface-container-high dark:hover:bg-surface-variant rounded-full transition-all duration-200 ease-in-out" href="/all-students">
+<span class="material-symbols-outlined" data-icon="badge">badge</span>
+<span class="font-label-md text-label-md">All Students</span>
 </a>
 </nav>
 </aside>

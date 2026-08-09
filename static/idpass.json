@@ -1,46 +1,7 @@
 {
-    "srijan": {
-        "id": "kapoorsrijan28@gmail.com",
-        "pass": "Srijan@123"
-    },
     "admin": {
         "id": "admin@gmail.com",
         "pass": "admin@123"
-    },
-    "abc": {
-        "id": "abc@gmail.com",
-        "pass": "1234567890"
-    },
-    "pallavi": {
-        "id": "pallavi@gmail.com",
-        "pass": "pallavi@1234"
-    },
-    "saksham": {
-        "id": "saksham@gmail.com",
-        "pass": "saksham@123"
-    },
-    "neeraj": {
-        "id": "neeraj@gmail.com",
-        "pass": "neeraj@123"
-    },
-    "sukriti": {
-        "id": "suku@gmail.com",
-        "pass": "1234567890"
-    },
-    "CSE-C": {
-        "id": "csc@gmail.com",
-        "pass": "csc@123"
-    },
-    "CS-D": {
-        "id": "csd@gmail.com",
-        "pass": "csd@123"
-    },
-    "Akshat": {
-        "id": "akshat@gmail.com",
-        "pass": "akshat@123"
-    },
-    "hemathanmaya": {
-        "id": "hema@gmail.com",
-        "pass": "hema@123"
     }
+   
 }

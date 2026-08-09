@@ -431,9 +431,321 @@ def student_detail(roll_no):
                            bar_chart_path=bar_chart_path,
                            trend_chart_path=trend_chart_path)
 
+@app.route("/report-card/<roll_no>")
+def report_card(roll_no):
+    user_email = session.get('user_email')
+    if not user_email:
+        return redirect(url_for('login'))
+
+    safe_email = user_email.replace('@', '_').replace('.', '_')
+    user_folder = os.path.join('static', safe_email)
+    marks_file = os.path.join(user_folder, "students_marks.json")
+
+    if os.path.exists(marks_file):
+        try:
+            with open(marks_file, "r") as f:
+                all_marks = json.load(f)
+        except json.JSONDecodeError:
+            all_marks = []
+    else:
+        all_marks = []
+
+    if not isinstance(all_marks, list):
+        all_marks = []
+
+    student_records = [r for r in all_marks if str(r.get('roll_no', '')) == str(roll_no)]
+
+    if not student_records:
+        return redirect(url_for('all_students'))
+
+    student_name = student_records[0].get('name', 'Unknown')
+    
+    subjects = ['math', 'english', 'chemistry', 'physics']
+    subject_names = {
+        'math': 'Mathematics',
+        'english': 'English Literature',
+        'chemistry': 'Chemistry',
+        'physics': 'Physics'
+    }
+    
+    subject_stats = {}
+    for s in subjects:
+        avg_score = round(sum(r.get(s, 0) for r in student_records) / len(student_records), 1)
+        latest_score = student_records[-1].get(s, 0)
+        max_score = max(r.get(s, 0) for r in student_records)
+        
+        if avg_score >= 90:
+            grade = 'A+'
+            status = 'Pass (Distinction)'
+        elif avg_score >= 80:
+            grade = 'A'
+            status = 'Pass (First Class)'
+        elif avg_score >= 70:
+            grade = 'B'
+            status = 'Pass (Second Class)'
+        elif avg_score >= 60:
+            grade = 'C'
+            status = 'Pass'
+        elif avg_score >= 35:
+            grade = 'D'
+            status = 'Pass'
+        else:
+            grade = 'F'
+            status = 'Needs Improvement'
+
+        subject_stats[s] = {
+            'name': subject_names[s],
+            'avg': avg_score,
+            'latest': latest_score,
+            'max': max_score,
+            'grade': grade,
+            'status': status
+        }
+
+    overall_avg = round(sum(r.get('avg', 0) for r in student_records) / len(student_records), 1)
+    total_obtained = sum(s['avg'] for s in subject_stats.values())
+    max_possible = 400
+
+    if overall_avg >= 90:
+        overall_grade = 'A+'
+        remarks = 'Outstanding academic performance. Exemplary dedication across all subject areas.'
+        standing = 'Distinction'
+    elif overall_avg >= 80:
+        overall_grade = 'A'
+        remarks = 'Excellent academic standing. Consistently high standards maintained across assessments.'
+        standing = 'First Division'
+    elif overall_avg >= 70:
+        overall_grade = 'B'
+        remarks = 'Good progress demonstrated. Solid performance with potential for top-tier achievements.'
+        standing = 'Second Division'
+    elif overall_avg >= 60:
+        overall_grade = 'C'
+        remarks = 'Satisfactory performance. Regular review recommended in weaker subjects.'
+        standing = 'Pass'
+    else:
+        overall_grade = 'F'
+        remarks = 'Requires immediate academic intervention and structured counseling.'
+        standing = 'Needs Improvement'
+
+    from datetime import datetime
+    current_date = datetime.now().strftime("%B %d, %Y")
+
+    return render_template("report_card.html",
+                           student_name=student_name,
+                           roll_no=roll_no,
+                           records=student_records,
+                           record_count=len(student_records),
+                           subject_stats=subject_stats,
+                           overall_avg=overall_avg,
+                           total_obtained=round(total_obtained, 1),
+                           max_possible=max_possible,
+                           overall_grade=overall_grade,
+                           remarks=remarks,
+                           standing=standing,
+                           issue_date=current_date,
+                           user_email=user_email)
+
+@app.route("/all-students")
+def all_students():
+    user_email = session.get('user_email')
+    if not user_email:
+        return redirect(url_for('login'))
+
+    safe_email = user_email.replace('@', '_').replace('.', '_')
+    user_folder = os.path.join('static', safe_email)
+    marks_file = os.path.join(user_folder, "students_marks.json")
+
+    if os.path.exists(marks_file):
+        try:
+            with open(marks_file, "r") as f:
+                all_marks = json.load(f)
+        except json.JSONDecodeError:
+            all_marks = []
+    else:
+        all_marks = []
+
+    if not isinstance(all_marks, list):
+        all_marks = []
+
+    students_dict = {}
+    for r in all_marks:
+        roll = str(r.get('roll_no', 'N/A'))
+        if roll not in students_dict:
+            students_dict[roll] = {
+                'name': r.get('name', 'Unknown'),
+                'roll_no': roll,
+                'records': []
+            }
+        students_dict[roll]['records'].append(r)
+
+    student_list = []
+    for roll, data in students_dict.items():
+        recs = data['records']
+        avg_score = round(sum(item.get('avg', 0) for item in recs) / len(recs), 1)
+        best_total = max(item.get('total', 0) for item in recs)
+        student_list.append({
+            'name': data['name'],
+            'roll_no': roll,
+            'entry_count': len(recs),
+            'overall_avg': avg_score,
+            'best_total': best_total,
+            'latest_math': recs[-1].get('math', 0),
+            'latest_english': recs[-1].get('english', 0),
+            'latest_chemistry': recs[-1].get('chemistry', 0),
+            'latest_physics': recs[-1].get('physics', 0),
+        })
+
+    def get_roll_key(s):
+        try:
+            return (0, int(s['roll_no']))
+        except (ValueError, TypeError):
+            return (1, str(s['roll_no']))
+
+    student_list.sort(key=get_roll_key)
+
+    return render_template("all_students.html", students=student_list, total_count=len(student_list))
+
+@app.route("/delete-student/<roll_no>", methods=['POST', 'GET'])
+def delete_student(roll_no):
+    user_email = session.get('user_email')
+    if not user_email:
+        return redirect(url_for('login'))
+
+    safe_email = user_email.replace('@', '_').replace('.', '_')
+    user_folder = os.path.join('static', safe_email)
+    marks_file = os.path.join(user_folder, "students_marks.json")
+
+    if os.path.exists(marks_file):
+        try:
+            with open(marks_file, "r") as f:
+                all_marks = json.load(f)
+        except json.JSONDecodeError:
+            all_marks = []
+    else:
+        all_marks = []
+
+    all_marks = [r for r in all_marks if str(r.get('roll_no', '')) != str(roll_no)]
+
+    with open(marks_file, "w") as f:
+        json.dump(all_marks, f, indent=4)
+
+@app.route("/edit-entry/<roll_no>/<int:entry_idx>", methods=['GET', 'POST'])
+def edit_entry(roll_no, entry_idx):
+    user_email = session.get('user_email')
+    if not user_email:
+        return redirect(url_for('login'))
+
+    safe_email = user_email.replace('@', '_').replace('.', '_')
+    user_folder = os.path.join('static', safe_email)
+    marks_file = os.path.join(user_folder, "students_marks.json")
+
+    if os.path.exists(marks_file):
+        try:
+            with open(marks_file, "r") as f:
+                all_marks = json.load(f)
+        except json.JSONDecodeError:
+            all_marks = []
+    else:
+        all_marks = []
+
+    if not isinstance(all_marks, list):
+        all_marks = []
+
+    matching_indices = [i for i, r in enumerate(all_marks) if str(r.get('roll_no', '')) == str(roll_no)]
+    if entry_idx < 0 or entry_idx >= len(matching_indices):
+        return redirect(url_for('student_detail', roll_no=roll_no))
+
+    global_idx = matching_indices[entry_idx]
+    target_record = all_marks[global_idx]
+
+    if request.method == 'POST':
+        student_name = request.form.get('student_name', target_record.get('name', '')).strip().capitalize()
+        math = float(request.form.get('math', 0))
+        english = float(request.form.get('english', 0))
+        chemistry = float(request.form.get('chemistry', 0))
+        physics = float(request.form.get('physics', 0))
+
+        total_marks = math + english + chemistry + physics
+        avg = total_marks / 4.0
+
+        all_marks[global_idx] = {
+            "name": student_name,
+            "roll_no": str(roll_no),
+            "math": math,
+            "english": english,
+            "chemistry": chemistry,
+            "physics": physics,
+            "total": total_marks,
+            "avg": round(avg, 1)
+        }
+
+        for r in all_marks:
+            if str(r.get('roll_no', '')) == str(roll_no):
+                r['name'] = student_name
+
+        with open(marks_file, "w") as f:
+            json.dump(all_marks, f, indent=4)
+
+        return redirect(url_for('student_detail', roll_no=roll_no))
+
+    return render_template("edit_entry.html",
+                           record=target_record,
+                           roll_no=roll_no,
+                           entry_idx=entry_idx,
+                           entry_num=entry_idx + 1)
+
+@app.route("/delete-entry/<roll_no>/<int:entry_idx>", methods=['POST', 'GET'])
+def delete_entry(roll_no, entry_idx):
+    user_email = session.get('user_email')
+    if not user_email:
+        return redirect(url_for('login'))
+
+    safe_email = user_email.replace('@', '_').replace('.', '_')
+    user_folder = os.path.join('static', safe_email)
+    marks_file = os.path.join(user_folder, "students_marks.json")
+
+    if os.path.exists(marks_file):
+        try:
+            with open(marks_file, "r") as f:
+                all_marks = json.load(f)
+        except json.JSONDecodeError:
+            all_marks = []
+    else:
+        all_marks = []
+
+    matching_indices = [i for i, r in enumerate(all_marks) if str(r.get('roll_no', '')) == str(roll_no)]
+    if 0 <= entry_idx < len(matching_indices):
+        global_idx_to_remove = matching_indices[entry_idx]
+        all_marks.pop(global_idx_to_remove)
+        with open(marks_file, "w") as f:
+            json.dump(all_marks, f, indent=4)
+
+    has_remaining = any(str(r.get('roll_no', '')) == str(roll_no) for r in all_marks)
+    if has_remaining:
+        return redirect(url_for('student_detail', roll_no=roll_no))
+    else:
+        return redirect(url_for('analysismarks'))
+
+@app.route("/delete-all-records", methods=['POST', 'GET'])
+def delete_all_records():
+    user_email = session.get('user_email')
+    if not user_email:
+        return redirect(url_for('login'))
+
+    safe_email = user_email.replace('@', '_').replace('.', '_')
+    user_folder = os.path.join('static', safe_email)
+    marks_file = os.path.join(user_folder, "students_marks.json")
+
+    with open(marks_file, "w") as f:
+        json.dump([], f, indent=4)
+
+    return redirect(url_for('analysismarks'))
+
 @app.route("/logout")
 def logout():
     session.pop('user_email', None)
     return redirect(url_for('login'))
-       
-app.run(debug=True)
+
+if __name__ == '__main__':
+    app.run(debug=True)
+

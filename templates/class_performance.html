@@ -20,11 +20,21 @@
             <h1 class="text-xl font-bold text-black">Student Record System</h1>
         </div>
         <div class="flex items-center gap-4">
-            <nav class="hidden md:flex items-center gap-4">
-                <a class="text-[#45464d] hover:bg-[#eceef0] px-3 py-1 rounded-full text-sm font-semibold" href="/analysis">Performance Analysis</a>
-                <a class="text-black font-bold border-b-2 border-black px-3 py-1 text-sm" href="/class-performance">Class Performance</a>
-                <a href="/logout" class="text-red-600 text-sm font-semibold hover:underline">Logout</a>
+            <nav class="hidden md:flex items-center gap-2">
+                <a class="text-[#45464d] hover:bg-[#eceef0] px-3 py-1 rounded-full text-sm font-semibold flex items-center gap-1" href="/sendmarks">
+                    <span class="material-symbols-outlined text-[18px]">edit_note</span> Data Entry
+                </a>
+                <a class="text-[#45464d] hover:bg-[#eceef0] px-3 py-1 rounded-full text-sm font-semibold flex items-center gap-1" href="/analysis">
+                    <span class="material-symbols-outlined text-[18px]">analytics</span> Performance Analysis
+                </a>
+                <a class="text-black font-bold border-b-2 border-black px-3 py-1 text-sm flex items-center gap-1" href="/class-performance">
+                    <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">groups</span> Class Performance
+                </a>
+                <a class="text-[#45464d] hover:bg-[#eceef0] px-3 py-1 rounded-full text-sm font-semibold flex items-center gap-1" href="/all-students">
+                    <span class="material-symbols-outlined text-[18px]">badge</span> All Students
+                </a>
             </nav>
+            <a href="/logout" class="text-red-600 text-sm font-semibold hover:underline">Logout</a>
         </div>
     </header>
 
@@ -34,6 +44,10 @@
             <span class="text-lg font-bold text-black uppercase tracking-tight">Academic Portal</span>
         </div>
         <nav class="flex-1 space-y-1">
+            <a class="text-[#45464d] mx-2 my-1 px-4 py-3 flex items-center gap-3 hover:bg-[#e6e8ea] rounded-full transition-all text-sm font-semibold" href="/sendmarks">
+                <span class="material-symbols-outlined" data-icon="edit_note">edit_note</span>
+                <span>Data Entry</span>
+            </a>
             <a class="text-[#45464d] mx-2 my-1 px-4 py-3 flex items-center gap-3 hover:bg-[#e6e8ea] rounded-full transition-all text-sm font-semibold" href="/analysis">
                 <span class="material-symbols-outlined" data-icon="analytics">analytics</span>
                 <span>Performance Analysis</span>
@@ -41,6 +55,10 @@
             <a class="bg-[#d5e3fd] text-[#001d31] rounded-full mx-2 my-1 px-4 py-3 flex items-center gap-3 text-sm font-semibold" href="/class-performance">
                 <span class="material-symbols-outlined" data-icon="groups">groups</span>
                 <span>Class Performance</span>
+            </a>
+            <a class="text-[#45464d] mx-2 my-1 px-4 py-3 flex items-center gap-3 hover:bg-[#e6e8ea] rounded-full transition-all text-sm font-semibold" href="/all-students">
+                <span class="material-symbols-outlined" data-icon="badge">badge</span>
+                <span>All Students</span>
             </a>
         </nav>
     </aside>
