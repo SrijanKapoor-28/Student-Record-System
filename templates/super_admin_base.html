@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Super Admin Console · Coaching Institute SaaS{% endblock %}</title>
+  
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Custom Enterprise CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="bg-[#f8fafc] text-[#0f172a] min-h-screen flex flex-col font-[Inter] antialiased">
+
+  <!-- Desktop Fixed Collapsible Sidebar -->
+  <aside id="appSidebar" class="hidden md:flex fixed left-0 top-0 h-full w-64 bg-[#0f172a] text-slate-300 flex-col z-30 border-r border-slate-800 shadow-xl overflow-hidden select-none">
+    
+    <!-- Sidebar Header: Super Admin Brand -->
+    <div class="h-16 px-4 border-b border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-blue-600 text-white font-black text-sm flex items-center justify-center shrink-0 shadow-sm">
+          SA
+        </div>
+        <div class="sidebar-header-text min-w-0">
+          <div class="text-[13px] font-bold text-white tracking-tight truncate">
+            Super Admin Console
+          </div>
+          <div class="text-[10.5px] font-medium text-slate-400 flex items-center gap-1.5 truncate">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            Payment &amp; SaaS Control
+          </div>
+        </div>
+      </div>
+      
+      <button type="button" onclick="toggleSidebar()" class="sidebar-text p-1.5 rounded-md hover:bg-slate-800 text-slate-400 hover:text-white transition" title="Collapse sidebar">
+        <i data-lucide="chevrons-left" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- Navigation Items -->
+    <nav class="flex-1 overflow-y-auto py-3 space-y-4">
+      <div>
+        <div class="sidebar-section-header">Financial Audit</div>
+        <a class="sidebar-nav-link {% if nav == 'dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}" data-label="Payment Verification">
+          <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-text">Payment Verification</span>
+        </a>
+      </div>
+
+      <div>
+        <div class="sidebar-section-header">Institute Accounts</div>
+        <a class="sidebar-nav-link {% if nav == 'institutes' %}active{% endif %}" href="{{ url_for('admin.institutes_list') }}" data-label="Institutes & Quotes">
+          <i data-lucide="building-2" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-text">Institutes &amp; Quotes</span>
+        </a>
+        <a class="sidebar-nav-link {% if nav == 'plans' %}active{% endif %}" href="{{ url_for('admin.manage_plans') }}" data-label="Subscription Plans">
+          <i data-lucide="sliders" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-text">Subscription Plans</span>
+        </a>
+      </div>
+
+      <div>
+        <div class="sidebar-section-header">Gateways &amp; Logs</div>
+        <a class="sidebar-nav-link {% if nav == 'qr' %}active{% endif %}" href="{{ url_for('admin.qr_settings') }}" data-label="PhonePe QR Settings">
+          <i data-lucide="qr-code" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-text">PhonePe QR Settings</span>
+        </a>
+        <a class="sidebar-nav-link {% if nav == 'audit' %}active{% endif %}" href="{{ url_for('admin.audit_log') }}" data-label="Audit Log">
+          <i data-lucide="history" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-text">Audit Trail</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Sidebar Footer -->
+    <div class="h-16 px-4 border-t border-slate-800 flex items-center justify-between bg-slate-950/40">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-full bg-blue-950 border border-blue-500/30 text-blue-300 font-bold text-xs flex items-center justify-center shrink-0">
+          SU
+        </div>
+        <div class="sidebar-footer-text min-w-0">
+          <div class="text-[12px] font-semibold text-white truncate max-w-[130px]">
+            {{ session.get('super_admin_name', 'Super Admin') }}
+          </div>
+          <div class="text-[10px] text-slate-400 truncate max-w-[130px]">
+            {{ session.get('super_admin_email', 'superadmin') }}
+          </div>
+        </div>
+      </div>
+      <form method="post" action="{{ url_for('admin.super_admin_logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="p-1.5 rounded-md hover:bg-slate-800 text-slate-400 hover:text-rose-400 transition" title="Sign Out">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Mobile Navigation Header -->
+  <div class="md:hidden bg-[#0f172a] text-white px-4 py-3 flex items-center justify-between border-b border-slate-800">
+    <div class="flex items-center gap-2.5">
+      <div class="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center">SA</div>
+      <span class="text-xs font-bold text-white">Super Admin Console</span>
+    </div>
+    <div class="flex items-center gap-3 text-xs font-semibold">
+      <a href="{{ url_for('admin.dashboard') }}" class="text-slate-300 hover:text-white">Payments</a>
+      <a href="{{ url_for('admin.institutes_list') }}" class="text-slate-300 hover:text-white">Institutes</a>
+      <a href="{{ url_for('admin.qr_settings') }}" class="text-slate-300 hover:text-white">QR</a>
+      <form method="post" action="{{ url_for('admin.super_admin_logout') }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="text-rose-400">Logout</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Content Layout wrapper -->
+  <div id="appMainContent" class="md:ml-64 flex flex-col min-h-screen transition-all">
+    
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-20 h-16 bg-white border-b border-slate-200/90 flex items-center justify-between px-4 md:px-8 shadow-xs">
+      <div class="flex items-center gap-3">
+        <button type="button" id="sidebarCollapseBtn" onclick="toggleSidebar()" class="hidden md:inline-flex p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition" title="Toggle Sidebar">
+          <i data-lucide="panel-left" class="w-4 h-4"></i>
+        </button>
+        <div class="flex items-center gap-2 text-xs md:text-sm text-slate-500">
+          <span class="font-medium">Super Admin</span>
+          <span class="text-slate-300">/</span>
+          <span class="font-semibold text-slate-900">{% block breadcrumb %}Payment Verification{% endblock %}</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a href="{{ url_for('admin.qr_settings') }}" class="btn-secondary text-xs">
+          <i data-lucide="qr-code" class="w-3.5 h-3.5 text-slate-500"></i>
+          <span>PhonePe QR</span>
+        </a>
+        <a href="{{ url_for('admin.audit_log') }}" class="btn-secondary text-xs hidden sm:inline-flex">
+          <i data-lucide="history" class="w-3.5 h-3.5 text-slate-500"></i>
+          <span>Audit Log</span>
+        </a>
+        <form method="post" action="{{ url_for('admin.super_admin_logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Logout">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </div>
+    </header>
+
+    <!-- Global Alerts -->
+    <div class="px-4 md:px-8 pt-4">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="space-y-2 mb-2">
+            {% for category, msg in messages %}
+              <div class="flex items-center justify-between p-3.5 rounded-xl text-xs md:text-sm font-semibold border shadow-xs {% if category == 'error' or category == 'danger' %}bg-rose-50 border-rose-200 text-rose-800{% elif category == 'success' %}bg-emerald-50 border-emerald-200 text-emerald-800{% else %}bg-blue-50 border-blue-200 text-blue-800{% endif %}">
+                <div class="flex items-center gap-2.5">
+                  {% if category == 'error' or category == 'danger' %}
+                    <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 shrink-0"></i>
+                  {% elif category == 'success' %}
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                  {% else %}
+                    <i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0"></i>
+                  {% endif %}
+                  <span>{{ msg }}</span>
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" class="p-1 hover:opacity-70">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-4 md:px-8 py-6 pb-20">
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="h-12 border-t border-slate-200 bg-white px-4 md:px-8 flex items-center justify-between text-xs text-slate-400">
+      <div>&copy; 2026 Student Record System · Super Admin Console</div>
+      <div class="flex items-center gap-3">
+        <span>PhonePe Manual UPI Verification</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        <span>Secure Session</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    if (window.lucide) {
+      lucide.createIcons();
+    }
+    function toggleSidebar() {
+      document.body.classList.toggle('sidebar-collapsed');
+      const isCollapsed = document.body.classList.contains('sidebar-collapsed');
+      localStorage.setItem('srs_superadmin_sidebar_collapsed', isCollapsed ? '1' : '0');
+    }
+    if (localStorage.getItem('srs_superadmin_sidebar_collapsed') === '1') {
+      document.body.classList.add('sidebar-collapsed');
+    }
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

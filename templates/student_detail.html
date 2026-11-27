@@ -1,505 +1,223 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
+{% set nav = "students" %}
+{% block title %}{{ student_name }} · Student Profile · {{ course_meta.label }}{% endblock %}
+{% block breadcrumb %}
+<a href="{{ url_for('students_directory') }}" class="hover:underline">Students</a> / {{ student_name }}
+{% endblock %}
 
-<head>
-  <meta charset="utf-8" />
-  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-  <title>{{ student_name }} - Student Record System</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
-    rel="stylesheet" />
-  <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #f7f9fb;
-      min-height: 100dvh;
-    }
+{% block content %}
+<div class="space-y-6">
 
-    .material-symbols-outlined {
-      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-    }
-
-    @keyframes fadeUp {
-      from {
-        opacity: 0;
-        transform: translateY(12px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .anim {
-      animation: fadeUp .4s ease both;
-    }
-
-    .d1 {
-      animation-delay: .05s
-    }
-
-    .d2 {
-      animation-delay: .1s
-    }
-
-    .d3 {
-      animation-delay: .18s
-    }
-
-    .d4 {
-      animation-delay: .26s
-    }
-  </style>
-</head>
-
-<body class="bg-[#f7f9fb] text-[#191c1e]">
-
-  <!-- TopAppBar -->
-  <header
-    class="fixed top-0 w-full bg-[#f7f9fb] border-b border-[#c6c6cd] flex justify-between items-center px-8 h-16 z-40">
-    <div class="flex items-center gap-2">
-      <span class="material-symbols-outlined text-black">school</span>
-      <h1 class="text-xl font-bold text-black">Student Record System</h1>
+  <!-- Header & Primary SaaS Actions -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div class="flex items-center gap-3.5">
+      <div class="w-12 h-12 rounded-xl {% if course_meta.label == 'JEE' %}bg-indigo-100 text-indigo-700{% else %}bg-teal-100 text-teal-700{% endif %} font-black text-lg flex items-center justify-center shrink-0 shadow-xs">
+        {{ student_name[:2]|upper }}
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">{{ student_name }}</h1>
+          <span class="badge {% if course_meta.label == 'JEE' %}badge-jee{% else %}badge-neet{% endif %} text-[11px]">
+            {{ course_meta.label }} Stream
+          </span>
+        </div>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Roll Number: <span class="font-mono font-bold text-slate-700">{{ roll_no }}</span> · 
+          <span>{{ record_count }} assessment test{% if record_count != 1 %}s{% endif %} on record</span> · 
+          Overall Average: <strong class="text-slate-800">{{ overall_avg }}%</strong>
+        </p>
+      </div>
     </div>
-    <div class="flex items-center gap-4">
-      <nav class="hidden md:flex items-center gap-2">
-        <a class="text-[#45464d] hover:bg-[#eceef0] px-3 py-1 rounded-full text-sm font-semibold flex items-center gap-1"
-          href="/sendmarks">
-          <span class="material-symbols-outlined text-[18px]">edit_note</span> Data Entry
-        </a>
-        <a class="text-[#45464d] hover:bg-[#eceef0] px-3 py-1 rounded-full text-sm font-semibold flex items-center gap-1"
-          href="/analysis">
-          <span class="material-symbols-outlined text-[18px]">analytics</span> Performance Analysis
-        </a>
-        <a class="text-[#45464d] hover:bg-[#eceef0] px-3 py-1 rounded-full text-sm font-semibold flex items-center gap-1"
-          href="/class-performance">
-          <span class="material-symbols-outlined text-[18px]">groups</span> Class Performance
-        </a>
-        <a class="text-[#45464d] hover:bg-[#eceef0] px-3 py-1 rounded-full text-sm font-semibold flex items-center gap-1"
-          href="/all-students">
-          <span class="material-symbols-outlined text-[18px]">badge</span> All Students
-        </a>
-      </nav>
-      <a href="/logout" class="text-red-600 text-sm font-semibold hover:underline">Logout</a>
-      <img alt="Avatar" class="w-8 h-8 rounded-full bg-[#e0e3e5] border border-[#c6c6cd]"
-        src="https://lh3.googleusercontent.com/aida-public/AB6AXuC7SSQ5AlrAJj-GLajrY693eFdF-v8ZvwXzaC6_FGr5v0VJ0OPbTfoFCuiF_WTX1G4oi8HCmPY8IrF3fI7LURKnLLz4jLXGxISnV6sfOeOwl7TNm_T5p5b9NwL6m2PoZD36oU1JI2B46tkQlKwHxaM-ETNcQGt-0AZQQ5TmMvksAJ2PLzKOVD3vpmvWzKJRmfqm2ZXkkcQDLyZ41wtVXaJMoUD0l70wt5UsbyoqAybtvbh0U1Jc3G3inMyZLZnrad6pgcwqSvUzVts" />
-    </div>
-  </header>
 
-  <!-- Sidebar -->
-  <aside
-    class="fixed left-0 top-0 h-full w-64 bg-[#f7f9fb] border-r border-[#c6c6cd] hidden md:flex flex-col pt-20 pb-4">
-    <div class="px-6 mb-6">
-      <span class="text-lg font-bold text-black uppercase tracking-tight">Academic Portal</span>
-    </div>
-    <nav class="flex-1 space-y-1">
-      <a class="text-[#45464d] mx-2 my-1 px-4 py-3 flex items-center gap-3 hover:bg-[#e6e8ea] rounded-full transition-all text-sm font-semibold"
-        href="/sendmarks">
-        <span class="material-symbols-outlined">edit_note</span><span>Data Entry</span>
+    <!-- Actions -->
+    <div class="flex flex-wrap items-center gap-2.5">
+      <a href="{{ url_for('report_card', roll_no=roll_no) }}" class="btn-primary">
+        <i data-lucide="file-text" class="w-4 h-4"></i>
+        <span>Progress Report Card</span>
       </a>
-      <a class="text-[#45464d] mx-2 my-1 px-4 py-3 flex items-center gap-3 hover:bg-[#e6e8ea] rounded-full transition-all text-sm font-semibold"
-        href="/analysis">
-        <span class="material-symbols-outlined">analytics</span><span>Performance Analysis</span>
+      {% if bar_chart_path %}
+      <a href="/{{ bar_chart_path }}" download class="btn-secondary">
+        <i data-lucide="download" class="w-4 h-4 text-slate-500"></i>
+        <span>Download Chart</span>
       </a>
-      <a class="text-[#45464d] mx-2 my-1 px-4 py-3 flex items-center gap-3 hover:bg-[#e6e8ea] rounded-full transition-all text-sm font-semibold"
-        href="/class-performance">
-        <span class="material-symbols-outlined">groups</span><span>Class Performance</span>
-      </a>
-      <a class="text-[#45464d] mx-2 my-1 px-4 py-3 flex items-center gap-3 hover:bg-[#e6e8ea] rounded-full transition-all text-sm font-semibold"
-        href="/all-students">
-        <span class="material-symbols-outlined">badge</span><span>All Students</span>
-      </a>
-    </nav>
-  </aside>
+      {% endif %}
+      <button type="button" onclick="openModal('deleteStudentModal')" class="btn-secondary text-rose-600 hover:bg-rose-50 hover:border-rose-300">
+        <i data-lucide="trash-2" class="w-4 h-4"></i>
+        <span>Delete Student</span>
+      </button>
+    </div>
+  </div>
 
-  <!-- Main Content -->
-  <main class="md:ml-64 pt-24 pb-20 px-4 md:px-8 max-w-[1440px] mx-auto">
-
-    <!-- Header -->
-    <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 anim d1">
-      <div class="flex items-center gap-4">
-        <a href="/analysis"
-          class="w-10 h-10 flex items-center justify-center rounded-full bg-[#e0e3e5] hover:bg-[#c6c6cd] transition-colors">
-          <span class="material-symbols-outlined text-black">arrow_back</span>
-        </a>
-        <div>
-          <p class="text-xs font-semibold text-[#45464d] uppercase tracking-widest mb-1">Student Profile</p>
-          <h2 class="text-3xl font-bold text-black tracking-tight">{{ student_name }}</h2>
-          <p class="text-[#45464d] text-sm mt-1">Roll No: <span class="font-bold text-black">{{ roll_no }}</span>
-            &nbsp;•&nbsp; {{ record_count }} record{{ 's' if record_count != 1 else '' }} found</p>
+  <!-- Metric Strip -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+    {% for subject in subject_avgs %}
+    <div class="saas-card p-3.5 flex flex-col justify-between">
+      <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ subject.label }} Average</span>
+      <div class="mt-2">
+        <div class="text-2xl font-extrabold text-slate-900">{{ subject.avg }}%</div>
+        <div class="w-full h-1.5 rounded-full bg-slate-100 mt-2 overflow-hidden">
+          <div class="h-full rounded-full {% if course_meta.label == 'JEE' %}bg-indigo-600{% else %}bg-teal-600{% endif %}" style="width: {{ [subject.avg, 100]|min }}%;"></div>
         </div>
-      </div>
-      <div class="flex items-center gap-2 flex-wrap">
-        <a href="/report-card/{{ roll_no }}"
-          class="flex items-center gap-2 px-4 py-2 bg-[#188ace] text-white rounded-lg text-sm font-semibold hover:bg-[#1474af] transition-colors shadow-sm">
-          <span class="material-symbols-outlined text-[18px]">assignment</span> Report Card
-        </a>
-        <a href="/{{ bar_chart_path }}" download
-          class="flex items-center gap-2 px-4 py-2 bg-black text-white rounded-lg text-sm font-semibold hover:opacity-90 transition-opacity">
-          <span class="material-symbols-outlined text-[18px]">download</span> Download Chart
-        </a>
-        <button onclick="openDeleteStudentModal()"
-          class="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-semibold hover:bg-red-700 transition-colors shadow-sm">
-          <span class="material-symbols-outlined text-[18px]">delete</span> Delete Student
-        </button>
       </div>
     </div>
+    {% endfor %}
 
-    <!-- Stat Cards -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 anim d1">
-      <div class="bg-white border border-[#c6c6cd] p-6 rounded-xl shadow-sm">
-        <div class="flex justify-between items-start">
-          <span class="text-[#45464d] text-xs font-semibold uppercase">Overall Avg</span>
-          <span class="material-symbols-outlined text-[#188ace]">trending_up</span>
-        </div>
-        <div class="text-3xl font-bold text-black mt-2">{{ overall_avg }}%</div>
-        <div
-          class="mt-3 inline-flex items-center gap-1 text-[11px] text-[#188ace] bg-[#cce5ff] px-2 py-0.5 rounded-full font-bold">
-          Performance overall</div>
-      </div>
-      <div class="bg-white border border-[#c6c6cd] p-6 rounded-xl shadow-sm">
-        <div class="flex justify-between items-start">
-          <span class="text-[#45464d] text-xs font-semibold uppercase">Best Total</span>
-          <span class="material-symbols-outlined text-black">workspace_premium</span>
-        </div>
-        <div class="text-3xl font-bold text-black mt-2">{{ best_record.total }}</div>
-        <div class="mt-3 text-xs text-[#45464d]">Avg: {{ best_record.avg }}%</div>
-      </div>
-      <div class="bg-white border border-[#c6c6cd] p-6 rounded-xl shadow-sm">
-        <div class="flex justify-between items-start">
-          <span class="text-[#45464d] text-xs font-semibold uppercase">Entries</span>
-          <span class="material-symbols-outlined text-[#515f74]">description</span>
-        </div>
-        <div class="text-3xl font-bold text-black mt-2">{{ record_count }}</div>
-        <div class="mt-3 text-xs text-[#45464d]">Total records</div>
-      </div>
-      <div class="bg-white border border-[#c6c6cd] p-6 rounded-xl shadow-sm">
-        <div class="flex justify-between items-start">
-          <span class="text-[#45464d] text-xs font-semibold uppercase">Subjects</span>
-          <span class="material-symbols-outlined text-[#515f74]">menu_book</span>
-        </div>
-        <div class="text-3xl font-bold text-black mt-2">4</div>
-        <div class="mt-3 text-xs text-[#45464d]">Core Subjects</div>
+    <div class="saas-card p-3.5 flex flex-col justify-between">
+      <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Top Score</span>
+      <div class="mt-2">
+        <div class="text-2xl font-extrabold text-blue-600">{{ best_record.total }} <span class="text-xs text-slate-400 font-normal">/ {{ max_marks }}</span></div>
+        <p class="text-[11px] text-slate-400 mt-1">Lead: <strong class="text-slate-700">{{ strongest }}</strong></p>
       </div>
     </div>
+  </div>
 
-    <!-- Subject Breakdown + Charts -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8 items-start">
-
-      <!-- Subject Breakdown (left) -->
-      <div class="lg:col-span-2 anim d2">
-        <div class="bg-white border border-[#c6c6cd] rounded-xl overflow-hidden shadow-sm">
-          <div class="px-6 py-4 bg-[#f2f4f6] border-b border-[#c6c6cd] flex justify-between items-center">
-            <h3 class="text-lg font-bold text-black">Subject Performance</h3>
-            <span class="text-[#45464d] text-xs font-medium">Avg across {{ record_count }} record{{ 's' if record_count
-              != 1 else '' }}</span>
-          </div>
-          <div class="p-6 space-y-6">
-            <!-- Math -->
-            <div class="space-y-2">
-              <div class="flex justify-between items-end">
-                <div>
-                  <h4 class="text-sm font-semibold text-black">Mathematics</h4>
-                  <p class="text-[#45464d] text-sm">Calculus &amp; Linear Algebra Focus</p>
-                </div>
-                <div class="text-right">
-                  <span class="text-xl font-bold text-black">{{ avg_per_subject.math }}%</span>
-                  <span class="block text-[#45464d] text-xs font-medium">Avg Score</span>
-                </div>
-              </div>
-              <div class="h-3 w-full bg-[#e6e8ea] rounded-full overflow-hidden">
-                <div class="h-full bg-black rounded-full transition-all duration-1000"
-                  style="width: {{ avg_per_subject.math }}%;"></div>
-              </div>
-            </div>
-            <!-- English -->
-            <div class="space-y-2">
-              <div class="flex justify-between items-end">
-                <div>
-                  <h4 class="text-sm font-semibold text-black">English Literature</h4>
-                  <p class="text-[#45464d] text-sm">Comparative Essays &amp; Analysis</p>
-                </div>
-                <div class="text-right">
-                  <span class="text-xl font-bold text-black">{{ avg_per_subject.english }}%</span>
-                  <span class="block text-[#45464d] text-xs font-medium">Avg Score</span>
-                </div>
-              </div>
-              <div class="h-3 w-full bg-[#e6e8ea] rounded-full overflow-hidden">
-                <div class="h-full bg-[#515f74] rounded-full transition-all duration-1000"
-                  style="width: {{ avg_per_subject.english }}%;"></div>
-              </div>
-            </div>
-            <!-- Chemistry -->
-            <div class="space-y-2">
-              <div class="flex justify-between items-end">
-                <div>
-                  <h4 class="text-sm font-semibold text-black">Chemistry</h4>
-                  <p class="text-[#45464d] text-sm">Organic &amp; Industrial Principles</p>
-                </div>
-                <div class="text-right">
-                  <span class="text-xl font-bold text-black">{{ avg_per_subject.chemistry }}%</span>
-                  <span class="block text-[#45464d] text-xs font-medium">Avg Score</span>
-                </div>
-              </div>
-              <div class="h-3 w-full bg-[#e6e8ea] rounded-full overflow-hidden">
-                <div class="h-full bg-[#188ace] rounded-full transition-all duration-1000"
-                  style="width: {{ avg_per_subject.chemistry }}%;"></div>
-              </div>
-            </div>
-            <!-- Physics -->
-            <div class="space-y-2">
-              <div class="flex justify-between items-end">
-                <div>
-                  <h4 class="text-sm font-semibold text-black">Physics</h4>
-                  <p class="text-[#45464d] text-sm">Quantum Mechanics &amp; Electrodynamics</p>
-                </div>
-                <div class="text-right">
-                  <span class="text-xl font-bold text-black">{{ avg_per_subject.physics }}%</span>
-                  <span class="block text-[#45464d] text-xs font-medium">Avg Score</span>
-                </div>
-              </div>
-              <div class="h-3 w-full bg-[#e6e8ea] rounded-full overflow-hidden">
-                <div class="h-full bg-[#3f465c] rounded-full transition-all duration-1000"
-                  style="width: {{ avg_per_subject.physics }}%;"></div>
-              </div>
-            </div>
-          </div>
-        </div>
+  <!-- Visual Analytics Figures -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="saas-card p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-bold text-slate-800 text-sm">Subject Performance Breakdown</h3>
+        <span class="badge badge-neutral text-[10.5px]">Continuous Mean</span>
       </div>
+      <img src="/{{ bar_chart_path }}" alt="Subject averages for {{ student_name }}" class="w-full h-auto rounded-lg border border-slate-100">
+    </div>
 
-      <!-- Quick Stats Sidebar -->
-      <div class="space-y-4 anim d3">
-        <div class="bg-white border border-[#c6c6cd] rounded-xl p-6 shadow-sm">
-          <h3 class="text-sm font-bold text-black uppercase tracking-wide mb-4">Grade Summary</h3>
-          <div class="space-y-3">
-            {% set grade = 'A+' if overall_avg >= 90 else ('A' if overall_avg >= 80 else ('B' if overall_avg >= 70 else
-            ('C' if overall_avg >= 60 else 'F'))) %}
-            <div class="flex items-center justify-center">
-              <div
-                class="w-20 h-20 rounded-full flex items-center justify-center text-2xl font-bold
-                {% if overall_avg >= 80 %}bg-[#cce5ff] text-[#004b73]{% elif overall_avg >= 60 %}bg-[#d5e3fd] text-[#0d1c2f]{% else %}bg-[#ffdad6] text-[#93000a]{% endif %}">
-                {{ grade }}
-              </div>
-            </div>
-            <div class="text-center text-sm text-[#45464d]">
-              {% if overall_avg >= 80 %}Excellent Performance{% elif overall_avg >= 60 %}Good Standing{% else %}Needs
-              Improvement{% endif %}
-            </div>
-          </div>
+    <div class="saas-card p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-bold text-slate-800 text-sm">Score Progression Trend</h3>
+        <span class="badge badge-neutral text-[10.5px]">Across Tests</span>
+      </div>
+      {% if trend_chart_path %}
+      <img src="/{{ trend_chart_path }}" alt="Total marks across tests for {{ student_name }}" class="w-full h-auto rounded-lg border border-slate-100">
+      {% else %}
+      <div class="py-16 text-center text-xs text-slate-400">
+        <i data-lucide="trending-up" class="w-8 h-8 mx-auto text-slate-300 mb-2"></i>
+        Add a second assessment evaluation test to see score progression trends.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Assessment History Table -->
+  <div class="saas-card overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+          <i data-lucide="history" class="w-4 h-4"></i>
         </div>
-        <div class="bg-white border border-[#c6c6cd] rounded-xl p-6 shadow-sm">
-          <h3 class="text-sm font-bold text-black uppercase tracking-wide mb-3">Subject Highlights</h3>
-          {% set max_sub = [('Math', avg_per_subject.math), ('English', avg_per_subject.english), ('Chemistry',
-          avg_per_subject.chemistry), ('Physics', avg_per_subject.physics)] %}
-          <div class="space-y-2">
-            <div class="flex justify-between items-center text-sm">
-              <span class="text-[#45464d]">Strongest</span>
-              <span class="font-bold text-black flex items-center gap-1">
-                <span class="material-symbols-outlined text-[16px] text-[#188ace]"
-                  style="font-variation-settings:'FILL' 1;">arrow_upward</span>
-                {{ avg_per_subject.math }}% Math
+        <h2 class="font-bold text-slate-900 text-sm">Evaluation History &amp; Test Marks</h2>
+      </div>
+      <a href="{{ url_for('entermarks') }}" class="btn-primary text-xs py-1.5 px-3">
+        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+        <span>Add Marks</span>
+      </a>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="saas-table">
+        <thead>
+          <tr>
+            <th class="w-20">Test #</th>
+            {% for subject in subjects %}
+            <th>{{ subject.label }}</th>
+            {% endfor %}
+            <th class="w-28 font-bold">Total Marks</th>
+            <th class="w-28 font-bold">Average</th>
+            <th class="w-28 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for rec in records %}
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="font-semibold text-xs text-slate-700">Test #{{ loop.index }}</td>
+            {% for score in rec.scores %}
+            <td class="text-xs font-mono font-medium text-slate-800">{{ score.score }}</td>
+            {% endfor %}
+            <td class="text-xs font-extrabold text-slate-900">{{ rec.total }}</td>
+            <td>
+              <span class="badge {% if rec.avg >= 80 %}badge-success{% elif rec.avg >= 50 %}badge-info{% else %}badge-danger{% endif %} text-[11px]">
+                {{ rec.avg }}%
               </span>
-            </div>
-            <div class="flex justify-between items-center text-sm">
-              <span class="text-[#45464d]">Total (Best)</span>
-              <span class="font-bold text-black">{{ best_record.total }} / 400</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Charts Section -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-      <!-- Bar Chart -->
-      <div class="bg-white border border-[#c6c6cd] rounded-xl p-6 shadow-sm anim d3">
-        <div class="flex justify-between items-start mb-4">
-          <div>
-            <h3 class="text-lg font-bold text-black">Subject Averages Chart</h3>
-            <p class="text-[#45464d] text-sm">Visual breakdown of average scores per subject</p>
-          </div>
-          <span class="material-symbols-outlined text-[#76777d]">bar_chart</span>
-        </div>
-        <div class="w-full flex justify-center">
-          {% if bar_chart_path %}
-          <img src="/{{ bar_chart_path }}" alt="Subject Averages"
-            class="max-h-64 object-contain rounded-lg border border-[#eceef0] shadow-sm">
-          {% else %}
-          <p class="text-[#45464d] text-sm">No chart data available.</p>
-          {% endif %}
-        </div>
-        <div class="mt-3 text-xs text-[#76777d]">Generated with Matplotlib &amp; NumPy</div>
-      </div>
-
-      <!-- Trend Chart -->
-
-      <div class="w-full flex justify-center">
-        {% if trend_chart_path %}
-        <img src="/{{ trend_chart_path }}" alt="Trend Chart"
-          class="max-h-64 object-contain rounded-lg border border-[#eceef0] shadow-sm">
-        {% else %}
-        <div class="flex flex-col items-center py-8 text-[#76777d]">
-          <span class="material-symbols-outlined text-4xl mb-2">info</span>
-          <p class="text-sm">Add more entries to see the trend chart.</p>
-        </div>
-        {% endif %}
-      </div>
-      <div class="mt-3 text-xs text-[#76777d]">Available when 2+ records exist</div>
-    </div>
-    </div>
-
-    <!-- Records Table -->
-    <div class="anim d4">
-      <div class="bg-white border border-[#c6c6cd] rounded-xl overflow-hidden shadow-sm">
-        <div class="px-6 py-4 bg-[#f2f4f6] border-b border-[#c6c6cd] flex justify-between items-center">
-          <h3 class="text-lg font-bold text-black">All Records</h3>
-          <span class="text-[#45464d] text-xs font-medium">{{ record_count }} entr{{ 'ies' if record_count != 1 else 'y'
-            }}</span>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left">
-            <thead>
-              <tr class="bg-[#f2f4f6] border-b border-[#c6c6cd]">
-                <th class="px-6 py-3 text-xs font-semibold text-[#45464d] uppercase">#</th>
-                <th class="px-6 py-3 text-xs font-semibold text-[#45464d] uppercase">Math</th>
-                <th class="px-6 py-3 text-xs font-semibold text-[#45464d] uppercase">English</th>
-                <th class="px-6 py-3 text-xs font-semibold text-[#45464d] uppercase">Chemistry</th>
-                <th class="px-6 py-3 text-xs font-semibold text-[#45464d] uppercase">Physics</th>
-                <th class="px-6 py-3 text-xs font-semibold text-[#45464d] uppercase">Total</th>
-                <th class="px-6 py-3 text-xs font-semibold text-[#45464d] uppercase">Avg %</th>
-                <th class="px-6 py-3 text-xs font-semibold text-[#45464d] uppercase text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-[#c6c6cd]">
-              {% for rec in records %}
-              {% set is_best = rec.total == best_record.total %}
-              <tr
-                class="hover:bg-[#f2f4f6] transition-colors {% if is_best %}bg-[#cce5ff]/30 ring-1 ring-inset ring-[#c6c6cd]{% endif %}">
-                <td class="px-6 py-4 text-sm font-semibold text-[#45464d]">
-                  {% if is_best %}
-                  <span
-                    class="inline-flex items-center gap-1 bg-gradient-to-r from-black to-[#515f74] text-white text-[11px] font-bold px-2 py-0.5 rounded-full">
-                    <span class="material-symbols-outlined text-[13px]"
-                      style="font-variation-settings:'FILL' 1;">star</span>Best
-                  </span>
-                  {% else %}{{ loop.index }}{% endif %}
-                </td>
-                <td class="px-6 py-4 text-sm font-semibold text-black">{{ rec.math }}</td>
-                <td class="px-6 py-4 text-sm font-semibold text-black">{{ rec.english }}</td>
-                <td class="px-6 py-4 text-sm font-semibold text-black">{{ rec.chemistry }}</td>
-                <td class="px-6 py-4 text-sm font-semibold text-black">{{ rec.physics }}</td>
-                <td class="px-6 py-4 text-xl font-bold text-black">{{ rec.total }}</td>
-                <td class="px-6 py-4">
-                  <span
-                    class="inline-block px-2 py-0.5 rounded-full text-xs font-bold
-                    {% if rec.avg >= 75 %}bg-[#cce5ff] text-[#004b73]{% elif rec.avg >= 50 %}bg-[#d5e3fd] text-[#0d1c2f]{% else %}bg-[#ffdad6] text-[#93000a]{% endif %}">
-                    {{ rec.avg }}%
-                  </span>
-                </td>
-                <td class="px-6 py-4 text-right space-x-2">
-                  <a href="/edit-entry/{{ roll_no }}/{{ loop.index0 }}"
-                    class="inline-flex items-center gap-1 bg-[#eceef0] hover:bg-[#c6c6cd] text-black px-3 py-1 rounded-lg text-xs font-semibold transition-colors">
-                    <span class="material-symbols-outlined text-[15px]">edit</span> Edit Entry
-                  </a>
-                  <button onclick="confirmDeleteEntry('{{ roll_no }}', '{{ loop.index0 }}', '{{ loop.index }}')"
-                    class="inline-flex items-center gap-1 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 px-3 py-1 rounded-lg text-xs font-semibold transition-colors">
-                    <span class="material-symbols-outlined text-[15px]">delete</span> Delete Entry
-                  </button>
-                </td>
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-  </main>
-
-  <!-- Delete Student Confirmation Modal -->
-  <div id="deleteStudentModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300">
-    <div class="bg-white border border-[#c6c6cd] p-6 rounded-2xl shadow-xl max-w-md w-full mx-4 transform scale-95 transition-transform duration-300">
-      <div class="flex items-center gap-3 text-red-600 mb-3">
-        <span class="material-symbols-outlined text-3xl">warning</span>
-        <h3 class="text-xl font-bold text-black">Delete All Student Records?</h3>
-      </div>
-      <p class="text-[#45464d] text-sm mb-6">
-        Are you sure you want to delete all records for <strong class="text-black">{{ student_name }}</strong> (Roll No: <strong class="text-black">{{ roll_no }}</strong>)? This action cannot be undone.
-      </p>
-      <div class="flex justify-end gap-3">
-        <button onclick="closeDeleteStudentModal()" class="px-4 py-2 bg-[#e0e3e5] hover:bg-[#c6c6cd] text-black font-semibold rounded-lg text-sm transition-colors">
-          Cancel
-        </button>
-        <a id="confirmDeleteStudentBtn" href="/delete-student/{{ roll_no }}" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg text-sm transition-colors">
-          Yes, Delete Student
-        </a>
-      </div>
+            </td>
+            <td class="text-right">
+              <div class="flex items-center justify-end gap-2">
+                <a href="{{ url_for('edit_entry', roll_no=roll_no, entry_idx=loop.index0) }}" 
+                   class="text-xs font-semibold text-blue-600 hover:text-blue-800">
+                  Edit
+                </a>
+                <span class="text-slate-300">|</span>
+                <button type="button" onclick="openDeleteEntryModal({{ loop.index0 }}, {{ loop.index }})" 
+                        class="text-xs font-semibold text-rose-600 hover:text-rose-800">
+                  Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
   </div>
 
-  <!-- Delete Entry Confirmation Modal -->
-  <div id="deleteEntryModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300">
-    <div class="bg-white border border-[#c6c6cd] p-6 rounded-2xl shadow-xl max-w-md w-full mx-4 transform scale-95 transition-transform duration-300">
-      <div class="flex items-center gap-3 text-red-600 mb-3">
-        <span class="material-symbols-outlined text-3xl">delete_sweep</span>
-        <h3 class="text-xl font-bold text-black">Delete Entry?</h3>
+</div>
+
+<!-- DELETE STUDENT MODAL -->
+<div id="deleteStudentModal" class="modal-backdrop hidden">
+  <div class="modal-card max-w-md p-6 space-y-4">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+        <i data-lucide="alert-triangle" class="w-5 h-5"></i>
       </div>
-      <p class="text-[#45464d] text-sm mb-6" id="deleteEntryModalText">
-        Are you sure you want to delete this specific performance entry?
-      </p>
-      <div class="flex justify-end gap-3">
-        <button onclick="closeDeleteEntryModal()" class="px-4 py-2 bg-[#e0e3e5] hover:bg-[#c6c6cd] text-black font-semibold rounded-lg text-sm transition-colors">
-          Cancel
-        </button>
-        <a id="confirmDeleteEntryBtn" href="#" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg text-sm transition-colors">
-          Yes, Delete Entry
-        </a>
+      <div>
+        <h3 class="font-bold text-slate-900 text-base">Delete Student Roster Record</h3>
+        <p class="text-xs text-slate-500 mt-0.5">This removes all test records for {{ course_meta.label }}.</p>
       </div>
     </div>
+    
+    <p class="text-xs text-slate-600 leading-relaxed">
+      Are you sure you want to delete <strong>{{ student_name }}</strong> (Roll: {{ roll_no }})? This action cannot be reversed.
+    </p>
+
+    <div class="flex items-center justify-end gap-2 pt-2">
+      <button type="button" onclick="closeModal('deleteStudentModal')" class="btn-secondary">Cancel</button>
+      <form method="post" action="{{ url_for('delete_student', roll_no=roll_no) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn-danger">Delete Permanently</button>
+      </form>
+    </div>
   </div>
+</div>
 
-  <!-- Animate progress bars & Modal Scripts -->
-  <script>
-    window.addEventListener('DOMContentLoaded', () => {
-      document.querySelectorAll('.rounded-full.transition-all').forEach(bar => {
-        const w = bar.style.width;
-        bar.style.width = '0%';
-        setTimeout(() => { bar.style.width = w; }, 150);
-      });
-    });
+<!-- DELETE ENTRY MODAL -->
+<div id="deleteEntryModal" class="modal-backdrop hidden">
+  <div class="modal-card max-w-md p-6 space-y-4">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+        <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <h3 class="font-bold text-slate-900 text-base">Delete Assessment Test</h3>
+        <p class="text-xs text-slate-500 mt-0.5" id="entryModalDesc">Confirm evaluation removal.</p>
+      </div>
+    </div>
 
-    function openDeleteStudentModal() {
-      const modal = document.getElementById('deleteStudentModal');
-      modal.classList.remove('opacity-0', 'pointer-events-none');
-      modal.classList.add('opacity-100');
-    }
+    <div class="flex items-center justify-end gap-2 pt-2">
+      <button type="button" onclick="closeModal('deleteEntryModal')" class="btn-secondary">Cancel</button>
+      <form id="entryDeleteForm" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn-danger">Delete Test</button>
+      </form>
+    </div>
+  </div>
+</div>
 
-    function closeDeleteStudentModal() {
-      const modal = document.getElementById('deleteStudentModal');
-      modal.classList.add('opacity-0', 'pointer-events-none');
-      modal.classList.remove('opacity-100');
-    }
+{% endblock %}
 
-    function confirmDeleteEntry(rollNo, entryIdx, entryNum) {
-      const modal = document.getElementById('deleteEntryModal');
-      const text = document.getElementById('deleteEntryModalText');
-      const btn = document.getElementById('confirmDeleteEntryBtn');
-      text.innerText = `Are you sure you want to delete performance entry #${entryNum} for ${rollNo}?`;
-      btn.href = `/delete-entry/${rollNo}/${entryIdx}`;
-      modal.classList.remove('opacity-0', 'pointer-events-none');
-      modal.classList.add('opacity-100');
-    }
-
-    function closeDeleteEntryModal() {
-      const modal = document.getElementById('deleteEntryModal');
-      modal.classList.add('opacity-0', 'pointer-events-none');
-      modal.classList.remove('opacity-100');
-    }
-  </script>
-  </script>
-</body>
-
-</html>
+{% block scripts %}
+<script>
+  function openDeleteEntryModal(idx, number) {
+    document.getElementById('entryModalDesc').textContent = 'Delete assessment test #' + number + ' for ' + {{ student_name|tojson }} + ' (roll {{ roll_no }})?';
+    document.getElementById('entryDeleteForm').action = '/delete-entry/{{ roll_no }}/' + idx;
+    openModal('deleteEntryModal');
+  }
+</script>
+{% endblock %}

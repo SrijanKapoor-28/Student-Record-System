@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+{% set nav = "examinations" %}
+{% block title %}Examinations &amp; Tests · Coaching Institute Portal{% endblock %}
+{% block breadcrumb %}Examinations{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- Header & Actions -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Examinations &amp; Tests</h1>
+      <p class="text-xs md:text-sm text-slate-500 mt-0.5">
+        Manage test schedules, chapter evaluations, mock test papers, and batch-level performance benchmarks.
+      </p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <a href="{{ url_for('entermarks') }}" class="btn-secondary">
+        <i data-lucide="plus" class="w-4 h-4 text-slate-500"></i>
+        <span>Record Marks</span>
+      </a>
+      <button type="button" onclick="openModal('scheduleExamModal')" class="btn-primary">
+        <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+        <span>Schedule Examination</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Metric Strip -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+    <div class="saas-card p-3.5 flex flex-col justify-between">
+      <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Examinations</span>
+      <div class="mt-2 text-2xl font-extrabold text-slate-900">{{ examinations|length }}</div>
+    </div>
+
+    {% if not active_course or active_course == 'JEE' %}
+    <div class="saas-card p-3.5 flex flex-col justify-between">
+      <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">JEE Assessments</span>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-extrabold text-indigo-700">
+          {{ examinations|selectattr('course', 'equalto', 'JEE')|list|length }}
+        </span>
+        <span class="badge badge-jee text-[10px]">Engineering</span>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if not active_course or active_course == 'NEET' %}
+    <div class="saas-card p-3.5 flex flex-col justify-between">
+      <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">NEET Assessments</span>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-extrabold text-teal-700">
+          {{ examinations|selectattr('course', 'equalto', 'NEET')|list|length }}
+        </span>
+        <span class="badge badge-neet text-[10px]">Medical</span>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="saas-card p-3.5 flex flex-col justify-between">
+      <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Completed Tests</span>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-extrabold text-emerald-600">
+          {{ examinations|selectattr('status', 'equalto', 'Completed')|list|length }}
+        </span>
+        <span class="badge badge-success text-[10px]">Evaluated</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stream Filter Tabs -->
+  <div class="saas-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-semibold">
+      {% if active_course == 'JEE' %}
+        <span class="px-3 py-1.5 rounded-md bg-white text-indigo-700 shadow-xs font-bold">
+          JEE Stream (Engineering)
+        </span>
+      {% elif active_course == 'NEET' %}
+        <span class="px-3 py-1.5 rounded-md bg-white text-teal-700 shadow-xs font-bold">
+          NEET Stream (Medical)
+        </span>
+      {% else %}
+        <a href="{{ url_for('examinations_view', stream='ALL') }}" 
+           class="px-3 py-1.5 rounded-md transition {% if current_stream == 'ALL' %}bg-white text-slate-900 shadow-xs font-bold{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+          All Examinations
+        </a>
+        <a href="{{ url_for('examinations_view', stream='JEE') }}" 
+           class="px-3 py-1.5 rounded-md transition {% if current_stream == 'JEE' %}bg-white text-indigo-700 shadow-xs font-bold{% else %}text-slate-600 hover:text-indigo-700{% endif %}">
+          JEE Stream
+        </a>
+        <a href="{{ url_for('examinations_view', stream='NEET') }}" 
+           class="px-3 py-1.5 rounded-md transition {% if current_stream == 'NEET' %}bg-white text-teal-700 shadow-xs font-bold{% else %}text-slate-600 hover:text-teal-700{% endif %}">
+          NEET Stream
+        </a>
+      {% endif %}
+    </div>
+
+    <div class="text-xs text-slate-400">
+      Showing {{ examinations|length }} examination record{% if examinations|length != 1 %}s{% endif %}
+    </div>
+  </div>
+
+  <!-- Examinations Table -->
+  <div class="saas-card overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="saas-table">
+        <thead>
+          <tr>
+            <th>Examination Title</th>
+            <th class="w-28">Stream</th>
+            <th class="w-32">Date</th>
+            <th class="w-28">Max Marks</th>
+            <th class="w-28">Participants</th>
+            <th class="w-36">Class Average</th>
+            <th class="w-28">Status</th>
+            <th class="w-28 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for exam in examinations %}
+          <tr class="hover:bg-slate-50/80 transition">
+            <!-- Exam Title -->
+            <td>
+              <div class="font-semibold text-slate-900 text-xs">{{ exam.title }}</div>
+              <div class="text-[11px] text-slate-400 font-mono">{{ exam.exam_id }}</div>
+            </td>
+
+            <!-- Stream Badge -->
+            <td>
+              {% if exam.course == 'JEE' %}
+                <span class="badge badge-jee text-[11px]">JEE</span>
+              {% else %}
+                <span class="badge badge-neet text-[11px]">NEET</span>
+              {% endif %}
+            </td>
+
+            <!-- Date -->
+            <td class="text-xs text-slate-600">
+              {{ exam.date }}
+            </td>
+
+            <!-- Total Marks -->
+            <td class="text-xs font-mono font-bold text-slate-700">
+              {{ exam.total_marks }}
+            </td>
+
+            <!-- Participants -->
+            <td>
+              <span class="badge badge-neutral text-[11px]">
+                {{ exam.participants }} student{% if exam.participants != 1 %}s{% endif %}
+              </span>
+            </td>
+
+            <!-- Class Average -->
+            <td>
+              {% if exam.status == 'Completed' and exam.avg_score > 0 %}
+                <div class="flex items-center gap-2">
+                  <div class="w-14 h-2 rounded-full bg-slate-100 overflow-hidden shrink-0">
+                    <div class="h-full rounded-full bg-blue-600" style="width: {{ [exam.avg_score, 100]|min }}%;"></div>
+                  </div>
+                  <span class="font-bold text-xs text-slate-800">{{ exam.avg_score }}%</span>
+                </div>
+              {% else %}
+                <span class="text-xs text-slate-400">Pending</span>
+              {% endif %}
+            </td>
+
+            <!-- Status -->
+            <td>
+              {% if exam.status == 'Completed' %}
+                <span class="badge badge-success text-[10.5px]">Completed</span>
+              {% else %}
+                <span class="badge badge-info text-[10.5px]">Scheduled</span>
+              {% endif %}
+            </td>
+
+            <!-- Actions -->
+            <td class="text-right">
+              <div class="flex items-center justify-end gap-1.5">
+                <a href="{{ url_for('entermarks') }}" class="p-1.5 rounded-md hover:bg-slate-100 text-slate-500 hover:text-blue-600 transition" title="Record marks">
+                  <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                </a>
+                <a href="{{ url_for('performance_analytics', stream=exam.course) }}" class="p-1.5 rounded-md hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition" title="View stream analytics">
+                  <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="8" class="py-12 text-center">
+              <div class="max-w-sm mx-auto text-center space-y-2">
+                <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                  <i data-lucide="file-text" class="w-6 h-6"></i>
+                </div>
+                <div class="text-sm font-bold text-slate-800">No examinations recorded</div>
+                <p class="text-xs text-slate-500">
+                  Assessments are automatically compiled whenever student test marks are recorded, or you can schedule future tests in advance.
+                </p>
+                <div class="pt-2">
+                  <button type="button" onclick="openModal('scheduleExamModal')" class="btn-primary text-xs">
+                    Schedule Test
+                  </button>
+                </div>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- SCHEDULE EXAMINATION MODAL -->
+<div id="scheduleExamModal" class="modal-backdrop">
+  <div class="modal-content max-w-lg">
+    <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+          <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+        </div>
+        <h3 class="font-bold text-slate-900 text-base">Schedule New Examination</h3>
+      </div>
+      <button type="button" onclick="closeModal('scheduleExamModal')" class="p-1.5 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <form method="post" action="{{ url_for('add_examination') }}" class="p-6 space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div>
+        <label class="saas-label" for="exam_title">Examination Title <span class="text-rose-500">*</span></label>
+        <input type="text" id="exam_title" name="title" required placeholder="e.g. JEE Full Length Mock Test #4" class="saas-input">
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="saas-label" for="exam_course">Academic Stream <span class="text-rose-500">*</span></label>
+          {% if active_course == 'JEE' %}
+            <input type="hidden" id="exam_course" name="course" value="JEE">
+            <div class="h-10 px-3 flex items-center bg-indigo-50 border border-indigo-100 rounded-lg text-xs font-bold text-indigo-700">
+              JEE Engineering Stream
+            </div>
+          {% elif active_course == 'NEET' %}
+            <input type="hidden" id="exam_course" name="course" value="NEET">
+            <div class="h-10 px-3 flex items-center bg-teal-50 border border-teal-100 rounded-lg text-xs font-bold text-teal-700">
+              NEET Medical Stream
+            </div>
+          {% else %}
+            <select id="exam_course" name="course" class="saas-select" required>
+              <option value="JEE">JEE (Physics, Chemistry, Math)</option>
+              <option value="NEET">NEET (Physics, Chemistry, Biology)</option>
+            </select>
+          {% endif %}
+        </div>
+        <div>
+          <label class="saas-label" for="exam_date">Examination Date <span class="text-rose-500">*</span></label>
+          <input type="date" id="exam_date" name="date" required class="saas-input">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="saas-label" for="exam_total">Maximum Marks</label>
+          <input type="number" id="exam_total" name="total_marks" value="{% if active_course == 'NEET' %}720{% else %}300{% endif %}" min="50" max="720" class="saas-input">
+        </div>
+        <div>
+          <label class="saas-label" for="exam_type">Test Scope</label>
+          <select id="exam_type" name="test_scope" class="saas-select">
+            <option value="Full Mock">Full Stream Mock Test</option>
+            <option value="Chapter Test">Chapter Test</option>
+            <option value="Weekly Assessment">Weekly Assessment</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button type="button" onclick="closeModal('scheduleExamModal')" class="btn-secondary">Cancel</button>
+        <button type="submit" class="btn-primary">Schedule Test</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+

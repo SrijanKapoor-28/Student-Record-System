@@ -1,0 +1,448 @@
+{% extends "base.html" %}
+{% set nav = "teachers" %}
+{% block title %}Faculty &amp; Teachers · Coaching Institute Portal{% endblock %}
+{% block breadcrumb %}Teachers{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- Header & Actions -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Faculty &amp; Teachers</h1>
+        {% if active_course %}
+          <span class="badge {% if active_course == 'JEE' %}badge-jee{% else %}badge-neet{% endif %} text-xs">
+            {{ active_course }} Stream
+          </span>
+        {% endif %}
+      </div>
+      <p class="text-xs md:text-sm text-slate-500 mt-0.5">
+        Manage academic faculty members, subject specializations, and stream allocations for {% if active_course %}{{ active_course }} batches{% else %}JEE &amp; NEET batches{% endif %}.
+      </p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <button type="button" onclick="toggleAddFacultyForm()" class="btn-primary">
+        <i data-lucide="user-plus" class="w-4 h-4"></i>
+        <span>Add Faculty Member</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Metric Strip -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+    <div class="saas-card p-3.5 flex flex-col justify-between">
+      <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Faculty</span>
+      <div class="mt-2 text-2xl font-extrabold text-slate-900">{{ all_teachers|length }}</div>
+    </div>
+    
+    <div class="saas-card p-3.5 flex flex-col justify-between">
+      <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Active Status</span>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-extrabold text-emerald-600">
+          {{ all_teachers|selectattr('status', 'equalto', 'Active')|list|length }}
+        </span>
+        <span class="badge badge-success text-[10.5px]">Available</span>
+      </div>
+    </div>
+    
+    <div class="saas-card p-3.5 flex flex-col justify-between">
+      <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Subjects Covered</span>
+      <div class="mt-2 text-2xl font-extrabold text-indigo-700">
+        {% if active_course == 'JEE' %}
+          3 Subjects (PCM)
+        {% elif active_course == 'NEET' %}
+          3 Subjects (PCB)
+        {% else %}
+          4 Core Subjects
+        {% endif %}
+      </div>
+    </div>
+    
+    <div class="saas-card p-3.5 flex flex-col justify-between">
+      <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Active Programme</span>
+      <div class="mt-2 flex items-baseline gap-1.5">
+        {% if active_course == 'JEE' %}
+          <span class="badge badge-jee text-xs font-bold">JEE Engineering</span>
+        {% elif active_course == 'NEET' %}
+          <span class="badge badge-neet text-xs font-bold">NEET Medical</span>
+        {% else %}
+          <span class="badge badge-jee text-[10.5px]">JEE</span>
+          <span class="badge badge-neet text-[10.5px]">NEET</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- DEDICATED INLINE ADD FACULTY FORM (Revealed on click) -->
+  <div id="addFacultySection" class="hidden saas-card p-6 border-2 border-blue-500/20 bg-white shadow-md transition-all duration-200">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+          <i data-lucide="user-plus" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <h3 class="font-extrabold text-slate-900 text-base">Add New Faculty Member</h3>
+          <p class="text-xs text-slate-500">Record academic profile and assigned subjects for {% if active_course %}{{ active_course }} stream{% else %}coaching batches{% endif %}</p>
+        </div>
+      </div>
+      <button type="button" onclick="toggleAddFacultyForm()" class="p-1.5 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <form method="post" action="{{ url_for('add_teacher') }}" class="mt-4 space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="tch_name">Full Name <span class="text-rose-500">*</span></label>
+          <input type="text" id="tch_name" name="name" required placeholder="e.g. Dr. Ramanujan Sharma" class="field text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="tch_qualification">Academic Qualification</label>
+          <input type="text" id="tch_qualification" name="qualification" placeholder="e.g. Ph.D (IIT Delhi), M.Sc Gold Medalist" class="field text-xs">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="tch_subject">Subject Specialization <span class="text-rose-500">*</span></label>
+          <select id="tch_subject" name="subject" class="field text-xs" required>
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+            {% if active_course != 'NEET' %}
+            <option value="Mathematics">Mathematics</option>
+            {% endif %}
+            {% if active_course != 'JEE' %}
+            <option value="Biology">Biology</option>
+            {% endif %}
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="tch_course">Assigned Stream <span class="text-rose-500">*</span></label>
+          {% if active_course == 'JEE' %}
+            <input type="hidden" name="course" value="JEE">
+            <div class="h-10 px-3 flex items-center bg-indigo-50/50 border border-indigo-100 rounded-lg text-xs font-bold text-indigo-700">
+              JEE Engineering Stream (Locked)
+            </div>
+          {% elif active_course == 'NEET' %}
+            <input type="hidden" name="course" value="NEET">
+            <div class="h-10 px-3 flex items-center bg-teal-50/50 border border-teal-100 rounded-lg text-xs font-bold text-teal-700">
+              NEET Medical Stream (Locked)
+            </div>
+          {% else %}
+            <select id="tch_course" name="course" class="field text-xs" required>
+              <option value="JEE & NEET">JEE &amp; NEET (Both)</option>
+              <option value="JEE">JEE Engineering Only</option>
+              <option value="NEET">NEET Medical Only</option>
+            </select>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="tch_email">Email Address</label>
+          <input type="email" id="tch_email" name="email" placeholder="faculty@institute.edu" class="field text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="tch_mobile">Phone Number</label>
+          <input type="tel" id="tch_mobile" name="mobile" placeholder="+91 98765 43210" class="field text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="tch_status">Active Status</label>
+          <select id="tch_status" name="status" class="field text-xs">
+            <option value="Active">Active</option>
+            <option value="On Leave">On Leave</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+        <button type="button" onclick="toggleAddFacultyForm()" class="btn-secondary text-xs">Cancel</button>
+        <button type="submit" class="btn-primary text-xs">
+          <i data-lucide="check" class="w-3.5 h-3.5"></i>
+          <span>Save Faculty Member</span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Subject Filter Toolbar -->
+  <div class="saas-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-semibold">
+      <a href="{{ url_for('teachers_view') }}" 
+         class="px-3 py-1.5 rounded-md transition {% if current_subject == 'All' %}bg-white text-slate-900 shadow-xs font-bold{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+        All Subjects
+      </a>
+      
+      <!-- Physics (Common to JEE & NEET) -->
+      <a href="{{ url_for('teachers_view', subject='Physics') }}" 
+         class="px-3 py-1.5 rounded-md transition {% if current_subject == 'Physics' %}bg-white text-blue-700 shadow-xs font-bold{% else %}text-slate-600 hover:text-blue-700{% endif %}">
+        Physics
+      </a>
+
+      <!-- Chemistry (Common to JEE & NEET) -->
+      <a href="{{ url_for('teachers_view', subject='Chemistry') }}" 
+         class="px-3 py-1.5 rounded-md transition {% if current_subject == 'Chemistry' %}bg-white text-indigo-700 shadow-xs font-bold{% else %}text-slate-600 hover:text-indigo-700{% endif %}">
+        Chemistry
+      </a>
+
+      {% if active_course != 'NEET' %}
+      {# Mathematics (ONLY in JEE or All) #}
+      <a href="{{ url_for('teachers_view', subject='Mathematics') }}" 
+         class="px-3 py-1.5 rounded-md transition {% if current_subject == 'Mathematics' %}bg-white text-emerald-700 shadow-xs font-bold{% else %}text-slate-600 hover:text-emerald-700{% endif %}">
+        Mathematics
+      </a>
+      {% endif %}
+
+      {% if active_course != 'JEE' %}
+      {# Biology (ONLY in NEET or All) #}
+      <a href="{{ url_for('teachers_view', subject='Biology') }}" 
+         class="px-3 py-1.5 rounded-md transition {% if current_subject == 'Biology' %}bg-white text-teal-700 shadow-xs font-bold{% else %}text-slate-600 hover:text-teal-700{% endif %}">
+        Biology
+      </a>
+      {% endif %}
+    </div>
+
+    <div class="text-xs text-slate-400">
+      Showing {{ teachers|length }} faculty member{% if teachers|length != 1 %}s{% endif %}
+    </div>
+  </div>
+
+  <!-- Teachers Table -->
+  <div class="saas-table-container">
+    <div class="overflow-x-auto">
+      <table class="saas-table">
+        <thead>
+          <tr>
+            <th>Faculty Member</th>
+            <th class="w-32">Specialization</th>
+            <th class="w-36">Assigned Stream</th>
+            <th>Contact Details</th>
+            <th class="w-28">Status</th>
+            <th class="w-24 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in teachers %}
+          <tr class="hover:bg-slate-50/80 transition">
+            <!-- Faculty Member Name & Qualification -->
+            <td>
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 border border-slate-200">
+                  {{ t.name[:2]|upper }}
+                </div>
+                <div>
+                  <div class="font-bold text-slate-900 text-sm">{{ t.name }}</div>
+                  <div class="text-[11px] text-slate-400">{{ t.qualification or 'Faculty Member' }}</div>
+                </div>
+              </div>
+            </td>
+
+            <!-- Specialization -->
+            <td>
+              <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
+                <span class="w-2 h-2 rounded-full {% if t.subject == 'Physics' %}bg-blue-500{% elif t.subject == 'Chemistry' %}bg-indigo-500{% elif t.subject == 'Mathematics' %}bg-amber-500{% else %}bg-teal-500{% endif %}"></span>
+                <span>{{ t.subject }}</span>
+              </div>
+            </td>
+
+            <!-- Assigned Stream -->
+            <td>
+              {% if active_course == 'JEE' %}
+                <span class="badge badge-jee">JEE Engineering</span>
+              {% elif active_course == 'NEET' %}
+                <span class="badge badge-neet">NEET Medical</span>
+              {% else %}
+                {% if t.course == 'JEE' %}
+                  <span class="badge badge-jee">JEE Engineering</span>
+                {% elif t.course == 'NEET' %}
+                  <span class="badge badge-neet">NEET Medical</span>
+                {% else %}
+                  <span class="badge badge-neutral">JEE &amp; NEET</span>
+                {% endif %}
+              {% endif %}
+            </td>
+
+            <!-- Contact Details -->
+            <td>
+              <div class="text-xs text-slate-700">{{ t.email or 'No email recorded' }}</div>
+              <div class="text-[11px] text-slate-400">{{ t.mobile or 'No phone' }}</div>
+            </td>
+
+            <!-- Status -->
+            <td>
+              {% if t.status == 'Active' %}
+                <span class="badge badge-success">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  <span>Active</span>
+                </span>
+              {% else %}
+                <span class="badge badge-warning">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                  <span>{{ t.status }}</span>
+                </span>
+              {% endif %}
+            </td>
+
+            <!-- Actions -->
+            <td class="text-right whitespace-nowrap">
+              <div class="flex items-center justify-end gap-1.5">
+                <button type="button" 
+                        onclick="openEditTeacherModal('{{ t.teacher_id or t.id }}', '{{ t.name|e }}', '{{ t.subject|e }}', '{{ t.course|e }}', '{{ t.email|e }}', '{{ t.mobile|e }}', '{{ t.status|e }}', '{{ t.qualification|e }}')" 
+                        class="p-1.5 rounded hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition" 
+                        title="Edit Teacher">
+                  <i data-lucide="edit-3" class="w-4 h-4"></i>
+                </button>
+                <form method="post" action="{{ url_for('delete_teacher', teacher_id=t.teacher_id or t.id) }}" onsubmit="return confirm('Remove {{ t.name|e }} from faculty roster?');" class="inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="p-1.5 rounded hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition" title="Delete Teacher">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6" class="py-12 text-center text-xs text-slate-500">
+              <i data-lucide="inbox" class="w-8 h-8 mx-auto mb-2 text-slate-300"></i>
+              <div>No faculty members listed under this specialization.</div>
+              <button type="button" onclick="toggleAddFacultyForm()" class="btn-secondary text-xs mt-3 inline-flex">
+                Add Faculty Member
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- EDIT TEACHER MODAL -->
+<div id="editTeacherModal" class="modal-backdrop">
+  <div class="modal-content p-6 max-w-lg">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+          <i data-lucide="edit-3" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <h3 class="font-extrabold text-slate-900 text-base">Edit Faculty Member</h3>
+          <p class="text-xs text-slate-500">Update teacher details and allocation</p>
+        </div>
+      </div>
+      <button type="button" onclick="closeModal('editTeacherModal')" class="p-1.5 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <form id="editTeacherForm" method="post" class="mt-4 space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1" for="edit_tch_name">Full Name <span class="text-rose-500">*</span></label>
+        <input type="text" id="edit_tch_name" name="name" required class="field text-xs">
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="edit_tch_subject">Subject</label>
+          <select id="edit_tch_subject" name="subject" class="field text-xs">
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+            {% if active_course != 'NEET' %}
+            <option value="Mathematics">Mathematics</option>
+            {% endif %}
+            {% if active_course != 'JEE' %}
+            <option value="Biology">Biology</option>
+            {% endif %}
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="edit_tch_course">Stream</label>
+          <select id="edit_tch_course" name="course" class="field text-xs">
+            {% if active_course == 'JEE' %}
+              <option value="JEE" selected>JEE Engineering</option>
+            {% elif active_course == 'NEET' %}
+              <option value="NEET" selected>NEET Medical</option>
+            {% else %}
+              <option value="JEE & NEET">JEE &amp; NEET (Both)</option>
+              <option value="JEE">JEE Engineering Only</option>
+              <option value="NEET">NEET Medical Only</option>
+            {% endif %}
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="edit_tch_email">Email</label>
+          <input type="email" id="edit_tch_email" name="email" class="field text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="edit_tch_mobile">Phone</label>
+          <input type="tel" id="edit_tch_mobile" name="mobile" class="field text-xs">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="edit_tch_qualification">Qualification</label>
+          <input type="text" id="edit_tch_qualification" name="qualification" class="field text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="edit_tch_status">Status</label>
+          <select id="edit_tch_status" name="status" class="field text-xs">
+            <option value="Active">Active</option>
+            <option value="On Leave">On Leave</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeModal('editTeacherModal')" class="btn-secondary text-xs">Cancel</button>
+        <button type="submit" class="btn-primary text-xs">
+          <i data-lucide="check" class="w-3.5 h-3.5"></i>
+          <span>Save Changes</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function toggleAddFacultyForm() {
+    const sec = document.getElementById('addFacultySection');
+    if (!sec) return;
+    const isHidden = sec.classList.contains('hidden');
+    if (isHidden) {
+      sec.classList.remove('hidden');
+      sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const nameInput = document.getElementById('tch_name');
+      if (nameInput) setTimeout(() => nameInput.focus(), 150);
+    } else {
+      sec.classList.add('hidden');
+    }
+  }
+
+  function openEditTeacherModal(id, name, subject, course, email, mobile, status, qual) {
+    document.getElementById('editTeacherForm').action = '/teachers/edit/' + encodeURIComponent(id);
+    document.getElementById('edit_tch_name').value = name;
+    document.getElementById('edit_tch_subject').value = subject;
+    document.getElementById('edit_tch_course').value = course;
+    document.getElementById('edit_tch_email').value = email;
+    document.getElementById('edit_tch_mobile').value = mobile;
+    document.getElementById('edit_tch_status').value = status;
+    document.getElementById('edit_tch_qualification').value = qual;
+    openModal('editTeacherModal');
+  }
+</script>
+{% endblock %}

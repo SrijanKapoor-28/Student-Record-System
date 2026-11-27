@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Institute Registration · Coaching Institute Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="min-h-screen bg-[#f4f7fb] text-[#122033]">
+  <header class="bg-[#0b1f3a] text-white">
+    <div class="max-w-5xl mx-auto px-5 py-5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="material-symbols-outlined text-[28px]">school</span>
+        <div>
+          <div class="font-extrabold tracking-tight">Coaching Institute Portal</div>
+          <div class="text-xs text-white/65">Step 2 of 3 · Institute Registration</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-4 text-sm font-semibold">
+        <a href="{{ url_for('sub.plans') }}" class="text-white/80 hover:text-white">Change Plan</a>
+        <a href="{{ url_for('login') }}" class="text-white/80 hover:text-white">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-5 py-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <section class="panel p-6 sm:p-8 lg:col-span-2">
+      <h1 class="text-2xl font-extrabold text-[#0b1f3a]">Register your coaching institute</h1>
+      <p class="mt-1 text-sm text-[#5c6b80]">
+        Create your institute and owner account. Next, you will complete payment using the PhonePe QR code.
+      </p>
+
+      {% if error %}
+      <div class="mt-5 rounded-xl border border-[#fca5a5] bg-[#fef2f2] text-[#b42318] px-4 py-3 text-sm font-semibold">
+        {{ error }}
+      </div>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('sub.register') }}" class="mt-6 space-y-5">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="institute_name" class="block text-sm font-semibold mb-1.5">Institute Name</label>
+            <input id="institute_name" name="institute_name" type="text" required class="field"
+                   placeholder="e.g. Apex Science Academy" value="{{ form_data.institute_name }}">
+          </div>
+          <div>
+            <label for="owner_name" class="block text-sm font-semibold mb-1.5">Owner Name</label>
+            <input id="owner_name" name="owner_name" type="text" required class="field"
+                   placeholder="Full name of institute owner" value="{{ form_data.owner_name }}">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="email" class="block text-sm font-semibold mb-1.5">Email Address</label>
+            <input id="email" name="email" type="email" required class="field"
+                   placeholder="owner@institute.com" value="{{ form_data.email }}">
+          </div>
+          <div>
+            <label for="mobile" class="block text-sm font-semibold mb-1.5">Mobile Number</label>
+            <input id="mobile" name="mobile" type="tel" required class="field"
+                   placeholder="10-digit mobile number" value="{{ form_data.mobile }}">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="password" class="block text-sm font-semibold mb-1.5">Password</label>
+            <input id="password" name="password" type="password" required minlength="6" class="field"
+                   placeholder="Minimum 6 characters">
+          </div>
+          <div>
+            <label for="confirm_password" class="block text-sm font-semibold mb-1.5">Confirm Password</label>
+            <input id="confirm_password" name="confirm_password" type="password" required minlength="6" class="field"
+                   placeholder="Re-enter password">
+          </div>
+        </div>
+
+        <div>
+          <label for="address" class="block text-sm font-semibold mb-1.5">Institute Address</label>
+          <textarea id="address" name="address" rows="3" required
+                    class="w-full border border-[#d5deea] rounded-[10px] p-3 text-sm bg-white focus:outline-2 focus:outline-[#1d4e89]"
+                    placeholder="Street, city, state, PIN code">{{ form_data.address }}</textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="plan_code" class="block text-sm font-semibold mb-1.5">Selected Subscription Plan</label>
+            <select id="plan_code" name="plan_code" class="field" onchange="updateSummary()">
+              {% for p in plans %}
+              <option value="{{ p.code }}" {% if form_data.plan_code == p.code %}selected{% endif %}>
+                {{ p.name }} ({{ p.code }})
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label for="billing_cycle" class="block text-sm font-semibold mb-1.5">Billing Cycle</label>
+            <select id="billing_cycle" name="billing_cycle" class="field" onchange="updateSummary()">
+              <option value="monthly" {% if form_data.billing_cycle == 'monthly' %}selected{% endif %}>Monthly</option>
+              <option value="yearly" {% if form_data.billing_cycle == 'yearly' %}selected{% endif %}>Yearly</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <p class="text-xs text-[#5c6b80]">
+            Account activates after manual UPI verification by Super Admin.
+          </p>
+          <button type="submit" class="btn-navy">Register &amp; Proceed to Payment</button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="space-y-4">
+      <div class="panel p-6">
+        <div class="text-xs font-bold uppercase tracking-wider text-[#1d4e89]">Selected Plan Summary</div>
+        <h2 id="sumPlanName" class="mt-2 text-xl font-extrabold text-[#0b1f3a]">-</h2>
+        <p id="sumCycle" class="text-xs font-semibold text-[#5c6b80] mt-1">-</p>
+        <div class="mt-4 pt-4 border-t border-[#e8eef6] space-y-2 text-sm">
+          <div class="flex justify-between">
+            <span class="text-[#5c6b80]">Payable Amount</span>
+            <strong id="sumPrice" class="text-[#0b1f3a]">-</strong>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-[#5c6b80]">Duration</span>
+            <strong id="sumDuration" class="text-[#0b1f3a]">-</strong>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-[#5c6b80]">Student Capacity</span>
+            <strong id="sumLimit" class="text-[#0b1f3a]">-</strong>
+          </div>
+        </div>
+        <div class="mt-5 rounded-xl bg-[#f4f7fb] p-3 text-xs text-[#5c6b80]">
+          Pricing is calculated securely on the server. After registering, scan our PhonePe QR code to pay and submit your UTR number.
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const plansMap = {
+      {% for p in plans %}
+      "{{ p.code }}": {
+        name: {{ p.name|tojson }},
+        monthly_price: {{ p.monthly_price|tojson }},
+        yearly_price: {{ p.yearly_price|tojson }},
+        monthly_days: {{ p.monthly_duration_days|tojson }},
+        yearly_days: {{ p.yearly_duration_days|tojson }},
+        student_limit: {{ p.student_limit|tojson }},
+        is_custom: {{ p.is_custom|tojson }}
+      },
+      {% endfor %}
+    };
+
+    function formatInr(val) {
+      if (val === null || val === undefined) return "Custom Quote";
+      return "₹" + Number(val).toLocaleString("en-IN");
+    }
+
+    function updateSummary() {
+      const code = document.getElementById("plan_code").value;
+      const cycle = document.getElementById("billing_cycle").value;
+      const p = plansMap[code];
+      if (!p) return;
+      document.getElementById("sumPlanName").textContent = p.name + " Plan";
+      document.getElementById("sumCycle").textContent = cycle === "yearly" ? "Yearly Billing" : "Monthly Billing";
+      const price = cycle === "yearly" ? p.yearly_price : p.monthly_price;
+      const days = cycle === "yearly" ? p.yearly_days : p.monthly_days;
+      document.getElementById("sumPrice").textContent = (p.is_custom && price === null) ? "Custom Quote" : formatInr(price);
+      document.getElementById("sumDuration").textContent = days + " days";
+      document.getElementById("sumLimit").textContent = p.student_limit ? ("Max " + p.student_limit + " students") : "Negotiated";
+    }
+    updateSummary();
+  </script>
+</body>
+</html>
+

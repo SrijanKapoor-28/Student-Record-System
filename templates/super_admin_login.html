@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Super Admin Sign In · Coaching Institute Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+</head>
+<body class="min-h-screen bg-[#071527] flex items-center justify-center p-5 font-[Inter]">
+  <div class="w-full max-w-md bg-white rounded-2xl p-8 shadow-2xl">
+    <div class="flex flex-col items-center text-center">
+      <div class="w-14 h-14 rounded-2xl bg-[#071527] text-white flex items-center justify-center">
+        <span class="material-symbols-outlined text-[30px]">admin_panel_settings</span>
+      </div>
+      <h1 class="mt-4 text-xl font-extrabold text-[#0b1f3a]">Super Admin Sign In</h1>
+      <p class="mt-1 text-xs text-[#5c6b80]">Authorized platform administrators only. Separate from institute accounts.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="mt-4 space-y-2">
+      {% for category, msg in messages %}
+        <div class="rounded-lg border px-3 py-2 text-xs font-semibold border-[#bfdbfe] bg-[#eff6ff] text-[#1d4e89]">{{ msg }}</div>
+      {% endfor %}
+      </div>
+    {% endif %}
+    {% endwith %}
+
+    {% if error %}
+    <div class="mt-5 rounded-lg border border-[#fca5a5] bg-[#fef2f2] text-[#b42318] px-3.5 py-2.5 text-xs font-bold text-center">
+      {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('admin.super_admin_login') }}" class="mt-6 space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div>
+        <label for="email" class="block text-xs font-bold text-[#374151] mb-1.5">Super Admin Email</label>
+        <input id="email" name="email" type="email" required autofocus
+               class="w-full h-11 rounded-lg border border-[#d5deea] px-3.5 text-sm bg-[#f8fafc] focus:bg-white focus:outline-2 focus:outline-[#1d4e89]">
+      </div>
+      <div>
+        <label for="password" class="block text-xs font-bold text-[#374151] mb-1.5">Password</label>
+        <input id="password" name="password" type="password" required
+               class="w-full h-11 rounded-lg border border-[#d5deea] px-3.5 text-sm bg-[#f8fafc] focus:bg-white focus:outline-2 focus:outline-[#1d4e89]">
+      </div>
+      <button type="submit" class="w-full h-11 rounded-lg bg-[#071527] hover:bg-[#0b1f3a] text-white font-bold text-sm">
+        Sign In to Super Admin Console
+      </button>
+    </form>
+
+    <div class="mt-5 text-center text-xs text-[#5c6b80]">
+      <a href="{{ url_for('login') }}" class="hover:underline">Back to Institute Portal</a>
+    </div>
+  </div>
+</body>
+</html>
+

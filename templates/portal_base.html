@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Subscription &amp; Billing · Coaching Institute Portal{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="bg-[#f8fafc] text-[#0f172a] min-h-screen flex flex-col font-[Inter] antialiased">
+  <header class="bg-[#0f172a] text-white border-b border-slate-800 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-blue-600 text-white font-black text-sm flex items-center justify-center shrink-0">
+          {% if current_institute and current_institute.institute_name %}
+            {{ current_institute.institute_name[:2]|upper }}
+          {% else %}
+            SR
+          {% endif %}
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm font-extrabold tracking-tight truncate text-white">
+            {% if current_institute %}{{ current_institute.institute_name }}{% else %}Coaching Institute Portal{% endif %}
+          </div>
+          <div class="text-[11px] text-slate-400 truncate">
+            {% if current_institute %}{{ current_institute.institute_id }} · {{ teacher_email }}{% else %}{{ teacher_email }}{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1.5 text-xs font-semibold">
+        {% if current_subscription and current_subscription.status == 'ACTIVE' %}
+        <a href="{{ url_for('dashboard_view') }}" class="px-3 py-2 rounded-lg bg-blue-600 text-white font-bold mr-2 hover:bg-blue-700 transition">Academic Dashboard</a>
+        {% endif %}
+        <a href="{{ url_for('sub.payment_page') }}" class="px-3 py-2 rounded-lg {% if portal_nav == 'payment' %}bg-white/15 text-white font-bold{% else %}text-slate-300 hover:text-white hover:bg-white/5{% endif %} transition">Payment QR</a>
+        <a href="{{ url_for('sub.payment_submit') }}" class="px-3 py-2 rounded-lg {% if portal_nav == 'submit' %}bg-white/15 text-white font-bold{% else %}text-slate-300 hover:text-white hover:bg-white/5{% endif %} transition">Submit UTR</a>
+        <a href="{{ url_for('sub.payment_status') }}" class="px-3 py-2 rounded-lg {% if portal_nav == 'status' %}bg-white/15 text-white font-bold{% else %}text-slate-300 hover:text-white hover:bg-white/5{% endif %} transition">Payment Status</a>
+        <a href="{{ url_for('sub.account_settings') }}" class="px-3 py-2 rounded-lg {% if portal_nav == 'account' %}bg-white/15 text-white font-bold{% else %}text-slate-300 hover:text-white hover:bg-white/5{% endif %} transition">Account</a>
+        <a href="{{ url_for('logout') }}" class="ml-2 px-3 py-2 rounded-lg text-rose-400 hover:bg-white/10 transition">Logout</a>
+      </nav>
+
+      <div class="md:hidden flex items-center gap-3 text-xs font-bold">
+        <a href="{{ url_for('sub.payment_status') }}" class="text-white/90">Status</a>
+        <a href="{{ url_for('sub.account_settings') }}" class="text-white/90">Account</a>
+        <a href="{{ url_for('logout') }}" class="text-[#fca5a5]">Logout</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 md:px-6 py-8">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="mb-6 space-y-2">
+      {% for category, msg in messages %}
+        <div class="rounded-xl border px-4 py-3 text-sm font-semibold {% if category == 'error' %}border-[#fca5a5] bg-[#fef2f2] text-[#b42318]{% elif category == 'success' %}border-[#86efac] bg-[#f0fdf4] text-[#166534]{% else %}border-[#bfdbfe] bg-[#eff6ff] text-[#1d4e89]{% endif %}">
+          {{ msg }}
+        </div>
+      {% endfor %}
+      </div>
+    {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 grid grid-cols-4 h-14 text-[11px] font-semibold z-30 shadow-lg">
+    <a href="{{ url_for('sub.payment_page') }}" class="flex flex-col items-center justify-center {% if portal_nav == 'payment' %}text-blue-600 font-bold{% else %}text-slate-500{% endif %}">
+      <span class="material-symbols-outlined text-[18px]">qr_code_2</span>QR Pay
+    </a>
+    <a href="{{ url_for('sub.payment_submit') }}" class="flex flex-col items-center justify-center {% if portal_nav == 'submit' %}text-blue-600 font-bold{% else %}text-slate-500{% endif %}">
+      <span class="material-symbols-outlined text-[18px]">upload_file</span>Submit
+    </a>
+    <a href="{{ url_for('sub.payment_status') }}" class="flex flex-col items-center justify-center {% if portal_nav == 'status' %}text-blue-600 font-bold{% else %}text-slate-500{% endif %}">
+      <span class="material-symbols-outlined text-[18px]">fact_check</span>Status
+    </a>
+    <a href="{{ url_for('sub.account_settings') }}" class="flex flex-col items-center justify-center {% if portal_nav == 'account' %}text-blue-600 font-bold{% else %}text-slate-500{% endif %}">
+      <span class="material-symbols-outlined text-[18px]">manage_accounts</span>Account
+    </a>
+  </nav>
+</body>
+</html>
+

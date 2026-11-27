@@ -1,0 +1,513 @@
+{% extends "super_admin_base.html" %}
+{% set nav = "dashboard" %}
+{% block title %}Payment Verification · Super Admin Console{% endblock %}
+{% block breadcrumb %}Payment Verification{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- Hero Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Payment Verification Console</h1>
+      <p class="text-xs md:text-sm text-slate-500 mt-0.5">
+        Audit manual PhonePe UPI transactions, verify submitted UTRs against bank statements, and activate institute subscriptions.
+      </p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <a href="{{ url_for('admin.qr_settings') }}" class="btn-secondary text-xs">
+        <i data-lucide="qr-code" class="w-4 h-4 text-slate-500"></i>
+        <span>Manage QR Image</span>
+      </a>
+      <a href="{{ url_for('admin.institutes_list') }}" class="btn-secondary text-xs">
+        <i data-lucide="building-2" class="w-4 h-4 text-slate-500"></i>
+        <span>All Institutes</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- KPI Metrics Strip (Zoho Style) -->
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
+    
+    <!-- CARD 1: TOTAL INSTITUTES -->
+    <div class="saas-card saas-card-hover p-4 flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Institutes</span>
+        <div class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
+          <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
+        </div>
+      </div>
+      <div class="mt-2">
+        <div class="text-2xl font-extrabold text-slate-900">{{ stats.total_institutes }}</div>
+        <div class="text-[10.5px] text-slate-400 mt-0.5">Registered</div>
+      </div>
+    </div>
+
+    <!-- CARD 2: ACTIVE SUBSCRIPTIONS -->
+    <div class="saas-card saas-card-hover p-4 flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Active Subs</span>
+        <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+        </div>
+      </div>
+      <div class="mt-2">
+        <div class="text-2xl font-extrabold text-emerald-600">{{ stats.active_subscriptions }}</div>
+        <div class="text-[10.5px] text-emerald-600/80 font-medium mt-0.5">Live Portals</div>
+      </div>
+    </div>
+
+    <!-- CARD 3: PENDING REVIEW -->
+    <div class="saas-card saas-card-hover p-4 flex flex-col justify-between border-blue-200 bg-blue-50/20">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-semibold text-blue-700 uppercase tracking-wider">Pending Review</span>
+        <div class="w-7 h-7 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
+          <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+        </div>
+      </div>
+      <div class="mt-2">
+        <div class="text-2xl font-extrabold text-blue-700">{{ stats.pending_verifications }}</div>
+        <div class="text-[10.5px] text-blue-600 font-medium mt-0.5">Awaiting Audit</div>
+      </div>
+    </div>
+
+    <!-- CARD 4: VERIFIED REVENUE -->
+    <div class="saas-card saas-card-hover p-4 flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Revenue</span>
+        <div class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+          <i data-lucide="indian-rupee" class="w-3.5 h-3.5"></i>
+        </div>
+      </div>
+      <div class="mt-2">
+        <div class="text-xl font-extrabold text-slate-900 truncate">{{ format_inr(stats.total_verified_revenue) }}</div>
+        <div class="text-[10.5px] text-slate-400 mt-0.5">Verified INR</div>
+      </div>
+    </div>
+
+    <!-- CARD 5: VERIFIED PAYMENTS -->
+    <div class="saas-card saas-card-hover p-4 flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Verified</span>
+        <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+        </div>
+      </div>
+      <div class="mt-2">
+        <div class="text-2xl font-extrabold text-slate-900">{{ stats.verified_payments }}</div>
+        <div class="text-[10.5px] text-slate-400 mt-0.5">Approved</div>
+      </div>
+    </div>
+
+    <!-- CARD 6: REJECTED PAYMENTS -->
+    <div class="saas-card saas-card-hover p-4 flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Rejected</span>
+        <div class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+          <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+        </div>
+      </div>
+      <div class="mt-2">
+        <div class="text-2xl font-extrabold text-rose-600">{{ stats.rejected_payments }}</div>
+        <div class="text-[10.5px] text-slate-400 mt-0.5">Declined</div>
+      </div>
+    </div>
+
+    <!-- CARD 7: EXPIRING SOON -->
+    <div class="saas-card saas-card-hover p-4 flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Expiring (15d)</span>
+        <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+          <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+        </div>
+      </div>
+      <div class="mt-2">
+        <div class="text-2xl font-extrabold text-amber-600">{{ stats.expiring_subscriptions }}</div>
+        <div class="text-[10.5px] text-amber-600/80 font-medium mt-0.5">Needs Renewal</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Expiring Subscriptions Notification Banner -->
+  {% if expiring_list %}
+  <div class="rounded-xl border border-amber-200 bg-amber-50 p-4">
+    <div class="flex items-center gap-2 text-sm font-bold text-amber-900">
+      <i data-lucide="bell" class="w-4 h-4 text-amber-600 shrink-0"></i>
+      <span>Subscriptions Expiring Within 15 Days</span>
+    </div>
+    <div class="mt-2.5 flex flex-wrap gap-2.5 text-xs text-amber-800">
+      {% for item in expiring_list %}
+      <span class="rounded-lg bg-white/90 border border-amber-200 px-3 py-1.5 font-semibold flex items-center gap-1.5 shadow-2xs">
+        <span class="font-bold text-slate-900">{{ item.institute_name }}</span>
+        <span class="text-slate-400">·</span>
+        <span>{{ item.plan_name }}</span>
+        <span class="badge badge-warning text-[10px] py-0">{{ item.days_left }}d left</span>
+      </span>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Filter & Search Toolbar -->
+  <div class="saas-card p-4">
+    <form method="get" action="{{ url_for('admin.dashboard') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-center">
+      
+      <!-- Query Search Input -->
+      <div class="relative lg:col-span-2">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none"></i>
+        <input name="q" type="search" value="{{ filters.q }}" placeholder="Search Institute, ID, UTR..."
+               class="field pl-9 text-xs">
+      </div>
+
+      <!-- Status Filter Dropdown -->
+      <div>
+        <select name="status" class="field text-xs">
+          <option value="ALL" {% if filters.status == 'ALL' %}selected{% endif %}>All Statuses</option>
+          <option value="PENDING_VERIFICATION" {% if filters.status == 'PENDING_VERIFICATION' %}selected{% endif %}>Pending Review</option>
+          <option value="VERIFIED" {% if filters.status == 'VERIFIED' %}selected{% endif %}>Verified</option>
+          <option value="REJECTED" {% if filters.status == 'REJECTED' %}selected{% endif %}>Rejected</option>
+        </select>
+      </div>
+
+      <!-- Plan Filter Dropdown -->
+      <div>
+        <select name="plan" class="field text-xs">
+          <option value="ALL" {% if filters.plan == 'ALL' %}selected{% endif %}>All Plans</option>
+          {% for plan in plans %}
+          <option value="{{ plan.code }}" {% if filters.plan == plan.code %}selected{% endif %}>{{ plan.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Payment Date Picker -->
+      <div>
+        <input name="payment_date" type="date" value="{{ filters.payment_date }}"
+               class="field text-xs">
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-2">
+        <button type="submit" class="btn-primary text-xs flex-1">
+          <i data-lucide="filter" class="w-3.5 h-3.5"></i>
+          <span>Filter</span>
+        </button>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn-secondary text-xs" title="Reset Filters">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-slate-500"></i>
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Enterprise Verification Data Table -->
+  <div class="saas-table-container">
+    <div class="px-5 py-4 border-b border-slate-200/90 flex items-center justify-between bg-slate-50/50">
+      <div class="flex items-center gap-2.5">
+        <div class="w-2 h-2 rounded-full bg-blue-600"></div>
+        <span class="text-xs font-bold text-slate-900 uppercase tracking-wider">Transaction Review Queue</span>
+        <span class="badge badge-neutral text-[10px]">{{ payments|length }} record{% if payments|length != 1 %}s{% endif %}</span>
+      </div>
+      <div class="text-xs text-slate-400">
+        Review against your PhonePe statement before confirming
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="saas-table">
+        <thead>
+          <tr>
+            <th>Institute</th>
+            <th>Institute ID</th>
+            <th>Owner &amp; Contact</th>
+            <th>Plan &amp; Cycle</th>
+            <th>Expected INR</th>
+            <th>Submitted INR</th>
+            <th>UTR / Txn ID</th>
+            <th>Pay Date &amp; Time</th>
+            <th>Submitted At</th>
+            <th>Screenshot</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in payments %}
+          <tr>
+            <!-- Institute Name -->
+            <td>
+              <div class="font-bold text-slate-900">{{ p.institute_name }}</div>
+              {% if p.is_legacy %}
+                <span class="badge badge-neutral text-[10px] mt-1">Legacy</span>
+              {% endif %}
+            </td>
+
+            <!-- Institute ID -->
+            <td>
+              <span class="font-mono text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">{{ p.institute_id }}</span>
+            </td>
+
+            <!-- Owner & Contact -->
+            <td>
+              <div class="font-semibold text-slate-800 text-xs">{{ p.owner_name }}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">{{ p.email }}</div>
+            </td>
+
+            <!-- Plan & Cycle -->
+            <td>
+              <div class="font-semibold text-slate-900 text-xs">{{ p.plan_name }}</div>
+              <div class="text-[11px] text-slate-500 capitalize">{{ p.billing_cycle }}</div>
+            </td>
+
+            <!-- Expected INR -->
+            <td class="font-semibold text-slate-600 text-xs">
+              {{ format_inr(p.expected_amount) }}
+            </td>
+
+            <!-- Submitted INR -->
+            <td>
+              <span class="font-extrabold text-slate-900 text-xs">{{ format_inr(p.amount_submitted) }}</span>
+              {% if p.amount_submitted != p.expected_amount %}
+                <span class="badge badge-danger text-[9px] block mt-0.5">Mismatch</span>
+              {% endif %}
+            </td>
+
+            <!-- UTR / Txn ID -->
+            <td>
+              <div class="font-mono text-xs font-bold text-blue-700 bg-blue-50/60 border border-blue-200/60 px-2 py-0.5 rounded inline-block">
+                {{ p.transaction_id }}
+              </div>
+            </td>
+
+            <!-- Payment Date & Time -->
+            <td class="text-xs text-slate-600 whitespace-nowrap">
+              <div>{{ p.payment_date }}</div>
+              <div class="text-[10.5px] text-slate-400">{{ p.payment_time }}</div>
+            </td>
+
+            <!-- Submitted Timestamp -->
+            <td class="text-xs text-slate-500 whitespace-nowrap">
+              {{ p.submitted_at }}
+            </td>
+
+            <!-- Screenshot Proof -->
+            <td>
+              {% if p.screenshot_filename %}
+              <button type="button"
+                      onclick="openScreenshot('{{ url_for('sub.serve_payment_screenshot', payment_id=p.payment_id) }}', '{{ p.transaction_id }}')"
+                      class="btn-secondary text-[11px] py-1 px-2.5">
+                <i data-lucide="image" class="w-3 h-3 text-blue-600"></i>
+                <span>View</span>
+              </button>
+              {% else %}
+              <span class="text-xs text-slate-400 font-medium">None</span>
+              {% endif %}
+            </td>
+
+            <!-- Verification Status Badge -->
+            <td class="whitespace-nowrap">
+              {% if p.status == 'PENDING_VERIFICATION' %}
+                <span class="badge badge-warning text-[11px] flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                  <span>Pending Review</span>
+                </span>
+              {% elif p.status == 'VERIFIED' %}
+                <span class="badge badge-success text-[11px]">
+                  <i data-lucide="check" class="w-3 h-3"></i>
+                  <span>Verified</span>
+                </span>
+                <div class="text-[10px] text-slate-400 mt-1">
+                  {{ p.verified_by }}<br>{{ p.verified_at }}
+                </div>
+              {% elif p.status == 'REJECTED' %}
+                <span class="badge badge-danger text-[11px]">
+                  <i data-lucide="x" class="w-3 h-3"></i>
+                  <span>Rejected</span>
+                </span>
+                <div class="text-[10px] text-rose-600 mt-1 max-w-[150px] truncate" title="{{ p.rejection_reason }}">
+                  {{ p.rejection_reason }}
+                </div>
+              {% else %}
+                <span class="badge badge-neutral text-[11px]">{{ p.status }}</span>
+              {% endif %}
+            </td>
+
+            <!-- Actions -->
+            <td class="whitespace-nowrap">
+              {% if p.status == 'PENDING_VERIFICATION' %}
+              <div class="flex items-center gap-1.5">
+                <button type="button"
+                        onclick="openApproveModal('{{ p.payment_id }}', '{{ p.institute_name|e }}', '{{ p.transaction_id }}', '{{ format_inr(p.amount_submitted) }}')"
+                        class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1 transition shadow-xs"
+                        title="Approve Payment & Activate Institute">
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                  <span>Approve</span>
+                </button>
+                <button type="button"
+                        onclick="openRejectModal('{{ p.payment_id }}', '{{ p.institute_name|e }}', '{{ p.transaction_id }}')"
+                        class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold inline-flex items-center gap-1 transition shadow-xs"
+                        title="Reject Payment">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  <span>Reject</span>
+                </button>
+              </div>
+              {% else %}
+              <span class="text-xs text-slate-400 font-semibold">Processed</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="12" class="py-12 text-center text-slate-400 text-xs">
+              <i data-lucide="inbox" class="w-8 h-8 mx-auto mb-2 text-slate-300"></i>
+              <div>No payment submissions match the selected filters.</div>
+              <a href="{{ url_for('admin.dashboard') }}" class="btn-secondary text-xs mt-3 inline-flex">Reset Filters</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Approve Confirmation Modal -->
+<div id="approveModal" class="modal-backdrop">
+  <div class="modal-content p-6 max-w-md">
+    <div class="flex items-center gap-3 pb-3 border-b border-slate-100">
+      <div class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+        <i data-lucide="check-circle" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <h3 class="text-base font-extrabold text-slate-900">Confirm Payment Verification</h3>
+        <p class="text-xs text-slate-500">Activate institute portal subscription</p>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <p id="approveSummary" class="text-xs text-slate-600 font-medium leading-relaxed"></p>
+      
+      <div class="mt-3.5 rounded-xl bg-slate-50 border border-slate-100 p-3.5 text-xs text-slate-700 space-y-1.5">
+        <div class="font-bold text-slate-900 flex items-center gap-1.5">
+          <i data-lucide="clipboard-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+          <span>Verification Checklist:</span>
+        </div>
+        <div class="flex items-start gap-1.5 text-slate-600">
+          <span class="text-emerald-600 font-bold">1.</span>
+          <span>Confirmed transaction exists in PhonePe Business / bank statement.</span>
+        </div>
+        <div class="flex items-start gap-1.5 text-slate-600">
+          <span class="text-emerald-600 font-bold">2.</span>
+          <span>Exact UTR number and INR amount match credited record.</span>
+        </div>
+        <div class="flex items-start gap-1.5 text-slate-600">
+          <span class="text-emerald-600 font-bold">3.</span>
+          <span>Institute will be granted immediate access to the JEE &amp; NEET dashboard.</span>
+        </div>
+      </div>
+    </div>
+
+    <form id="approveForm" method="post" class="mt-6 flex justify-end gap-2.5">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="button" class="btn-secondary text-xs" onclick="closeModal('approveModal')">Cancel</button>
+      <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center gap-1.5 transition">
+        <i data-lucide="check" class="w-3.5 h-3.5"></i>
+        <span>Verify &amp; Activate</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Reject Modal -->
+<div id="rejectModal" class="modal-backdrop">
+  <div class="modal-content p-6 max-w-md">
+    <div class="flex items-center gap-3 pb-3 border-b border-slate-100">
+      <div class="w-9 h-9 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+        <i data-lucide="alert-octagon" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <h3 class="text-base font-extrabold text-slate-900">Reject Payment</h3>
+        <p class="text-xs text-slate-500">Institute will be prompted to resubmit correct details</p>
+      </div>
+    </div>
+
+    <form id="rejectForm" method="post" class="mt-4 space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <p id="rejectSummary" class="text-xs text-slate-600 font-medium"></p>
+      
+      <div>
+        <label for="rejection_reason" class="block text-xs font-semibold text-slate-700 mb-1.5">
+          Rejection Reason <span class="text-rose-600">*</span>
+        </label>
+        <textarea id="rejection_reason" name="rejection_reason" rows="3" required minlength="3"
+                  placeholder="e.g. UTR not found in PhonePe statement / Incorrect amount transferred / Bank transaction failed"
+                  class="w-full border border-slate-200 rounded-lg p-2.5 text-xs text-slate-800 bg-white focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/10 transition"></textarea>
+      </div>
+
+      <div class="flex justify-end gap-2.5 pt-1">
+        <button type="button" class="btn-secondary text-xs" onclick="closeModal('rejectModal')">Cancel</button>
+        <button type="submit" class="btn-danger text-xs inline-flex items-center gap-1.5">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          <span>Confirm Rejection</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Screenshot Preview Modal -->
+<div id="screenshotModal" class="modal-backdrop">
+  <div class="modal-content p-6 max-w-xl">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+      <div class="flex items-center gap-2">
+        <i data-lucide="image" class="w-4 h-4 text-blue-600"></i>
+        <h3 id="screenshotTitle" class="font-extrabold text-slate-900 text-sm">Payment Screenshot</h3>
+      </div>
+      <button type="button" class="p-1 rounded text-slate-400 hover:text-slate-600" onclick="closeModal('screenshotModal')">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <p class="mt-2 text-[11px] text-slate-500">
+      Uploaded by institute for reference. Always verify directly against your PhonePe or bank statement before approving.
+    </p>
+    <div class="mt-4 bg-slate-50 border border-slate-100 rounded-xl p-3 text-center">
+      <img id="screenshotImg" src="" alt="Payment screenshot" class="max-h-[65vh] mx-auto rounded-lg object-contain shadow-xs">
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function openModal(id) { 
+    const el = document.getElementById(id);
+    if (el) el.classList.add('open'); 
+  }
+  function closeModal(id) { 
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('open'); 
+  }
+
+  function openApproveModal(paymentId, instituteName, utr, amount) {
+    document.getElementById('approveSummary').textContent =
+      `Verify and activate subscription for ${instituteName}? Submitted UTR: ${utr} · Amount: ${amount}.`;
+    document.getElementById('approveForm').action = `/super-admin/payments/${encodeURIComponent(paymentId)}/approve`;
+    openModal('approveModal');
+  }
+
+  function openRejectModal(paymentId, instituteName, utr) {
+    document.getElementById('rejectSummary').textContent =
+      `Reject submission for ${instituteName} (UTR: ${utr}). The institute account will remain pending activation and may resubmit.`;
+    document.getElementById('rejection_reason').value = '';
+    document.getElementById('rejectForm').action = `/super-admin/payments/${encodeURIComponent(paymentId)}/reject`;
+    openModal('rejectModal');
+  }
+
+  function openScreenshot(url, utr) {
+    document.getElementById('screenshotTitle').textContent = `Payment Receipt · UTR ${utr}`;
+    document.getElementById('screenshotImg').src = url;
+    openModal('screenshotModal');
+  }
+</script>
+{% endblock %}

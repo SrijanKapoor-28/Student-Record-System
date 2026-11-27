@@ -1,0 +1,79 @@
+{% extends "super_admin_base.html" %}
+{% set nav = "audit" %}
+{% block title %}Verification Audit Log · Super Admin{% endblock %}
+{% block breadcrumb %}Audit Trail{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Security &amp; Audit Log</h1>
+      <p class="text-xs md:text-sm text-slate-500 mt-0.5">
+        Immutable chronological ledger of all verification reviews, status updates, quote modifications, and settings events.
+      </p>
+    </div>
+
+    <!-- Filter form -->
+    <form method="get" action="{{ url_for('admin.audit_log') }}" class="flex flex-wrap items-center gap-2">
+      <input name="q" type="search" value="{{ filters.q }}" placeholder="Search actor, institute, UTR..."
+             class="field text-xs sm:w-60">
+      <select name="action" class="field text-xs sm:w-44">
+        <option value="ALL">All Actions</option>
+        {% for act in actions %}
+        <option value="{{ act }}" {% if filters.action == act %}selected{% endif %}>{{ act }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn-primary text-xs">
+        <i data-lucide="filter" class="w-3.5 h-3.5"></i>
+        <span>Filter</span>
+      </button>
+    </form>
+  </div>
+
+  <div class="saas-table-container">
+    <div class="overflow-x-auto">
+      <table class="saas-table">
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Action</th>
+            <th>Actor</th>
+            <th>Institute ID</th>
+            <th>UTR / Txn ID</th>
+            <th>Amount (₹)</th>
+            <th>Event Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+          <tr>
+            <td class="font-mono text-xs text-slate-500 whitespace-nowrap">{{ log.timestamp }}</td>
+            <td>
+              <span class="badge {% if 'APPROVE' in log.action %}badge-success{% elif 'REJECT' in log.action %}badge-danger{% else %}badge-neutral{% endif %} text-[10.5px]">
+                {{ log.action }}
+              </span>
+            </td>
+            <td>
+              <div class="font-semibold text-slate-800 text-xs">{{ log.actor_email }}</div>
+              <div class="text-[10px] text-slate-400 capitalize">{{ log.actor_type }}</div>
+            </td>
+            <td class="font-mono text-xs text-slate-700">{{ log.institute_id or '-' }}</td>
+            <td class="font-mono text-xs text-blue-700 font-semibold">{{ log.transaction_id or '-' }}</td>
+            <td class="font-bold text-slate-900 text-xs">
+              {% if log.amount is not none %}{{ format_inr(log.amount) }}{% else %}-{% endif %}
+            </td>
+            <td class="text-xs text-slate-600 leading-relaxed max-w-md">{{ log.details }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" class="py-10 text-center text-slate-400 text-xs">
+              No audit log entries match your filter.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

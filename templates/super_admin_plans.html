@@ -1,0 +1,96 @@
+{% extends "super_admin_base.html" %}
+{% set nav = "plans" %}
+{% block title %}Manage Subscription Plans · Super Admin{% endblock %}
+{% block breadcrumb %}Subscription Plans{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Subscription Plan Management</h1>
+      <p class="text-xs md:text-sm text-slate-500 mt-0.5">
+        Configure monthly &amp; yearly pricing, student capacity limits, durations, and feature checklists.
+      </p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    {% for plan in plans %}
+    <form method="post" action="{{ url_for('admin.manage_plans') }}" class="saas-card p-6 space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="plan_code" value="{{ plan.code }}">
+
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-base font-extrabold text-slate-900">{{ plan.name }}</span>
+          <span class="badge {% if plan.code == 'ENTERPRISE' %}badge-jee{% elif plan.code == 'PROFESSIONAL' %}badge-info{% else %}badge-neutral{% endif %} text-[10px]">{{ plan.code }}</span>
+        </div>
+        <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+          <input type="checkbox" name="active" {% if plan.active %}checked{% endif %} class="rounded border-slate-300 text-blue-600 focus:ring-blue-500"> Active
+        </label>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Display Name</label>
+        <input name="name" class="field text-xs" required value="{{ plan.name }}">
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Description</label>
+        <textarea name="description" rows="2" class="w-full border border-slate-200 rounded-lg p-2.5 text-xs bg-white text-slate-800 focus:outline-none focus:border-blue-500">{{ plan.description }}</textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Monthly Price (₹)</label>
+          <input name="monthly_price" type="number" step="0.01" min="1" class="field text-xs"
+                 placeholder="Blank if custom"
+                 value="{{ plan.monthly_price if plan.monthly_price is not none else '' }}">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Yearly Price (₹)</label>
+          <input name="yearly_price" type="number" step="0.01" min="1" class="field text-xs"
+                 placeholder="Blank if custom"
+                 value="{{ plan.yearly_price if plan.yearly_price is not none else '' }}">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Monthly Duration (Days)</label>
+          <input name="monthly_duration_days" type="number" min="1" required class="field text-xs"
+                 value="{{ plan.monthly_duration_days }}">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Yearly Duration (Days)</label>
+          <input name="yearly_duration_days" type="number" min="1" required class="field text-xs"
+                 value="{{ plan.yearly_duration_days }}">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 items-end">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Student Capacity Limit</label>
+          <input name="student_limit" type="number" min="1" class="field text-xs"
+                 placeholder="Blank if unlimited"
+                 value="{{ plan.student_limit if plan.student_limit is not none else '' }}">
+        </div>
+        <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 pb-2.5">
+          <input type="checkbox" name="is_custom" {% if plan.is_custom %}checked{% endif %} class="rounded border-slate-300 text-blue-600 focus:ring-blue-500"> Custom Quote
+        </label>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Features Checklist (one per line)</label>
+        <textarea name="features" rows="4" class="w-full border border-slate-200 rounded-lg p-2.5 text-xs bg-white text-slate-800 font-mono focus:outline-none focus:border-blue-500">{{ plan.features|join('\n') }}</textarea>
+      </div>
+
+      <button type="submit" class="btn-primary w-full text-xs">
+        <i data-lucide="save" class="w-3.5 h-3.5"></i>
+        <span>Save {{ plan.name }} Plan</span>
+      </button>
+    </form>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

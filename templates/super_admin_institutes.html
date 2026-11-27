@@ -1,0 +1,124 @@
+{% extends "super_admin_base.html" %}
+{% set nav = "institutes" %}
+{% block title %}Registered Institutes &amp; Quotes · Super Admin{% endblock %}
+{% block breadcrumb %}Institutes &amp; Enterprise Quotes{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Registered Institutes</h1>
+      <p class="text-xs md:text-sm text-slate-500 mt-0.5">
+        Inspect all registered coaching institutes, capacity usage, subscription validity, and configure custom quotes.
+      </p>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="badge badge-neutral text-xs">Total: {{ institutes|length }}</span>
+    </div>
+  </div>
+
+  <div class="saas-table-container">
+    <div class="overflow-x-auto">
+      <table class="saas-table">
+        <thead>
+          <tr>
+            <th>Institute</th>
+            <th>Institute ID</th>
+            <th>Owner &amp; Contact</th>
+            <th>Active Plan</th>
+            <th>Student Capacity</th>
+            <th>Validity Period</th>
+            <th>Status</th>
+            <th>Negotiated Quote / Capacity</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for inst in institutes %}
+          {% set sub = inst.subscription %}
+          <tr>
+            <td>
+              <div class="font-bold text-slate-900">{{ inst.institute_name }}</div>
+              {% if inst.is_legacy %}
+                <span class="badge badge-neutral text-[10px] mt-1">Legacy Account</span>
+              {% endif %}
+            </td>
+
+            <td>
+              <span class="font-mono text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">{{ inst.institute_id }}</span>
+            </td>
+
+            <td>
+              <div class="font-semibold text-slate-800 text-xs">{{ inst.owner_name }}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">{{ inst.email }}</div>
+              <div class="text-[11px] text-slate-400">{{ inst.mobile }}</div>
+            </td>
+
+            <td>
+              {% if sub %}
+                <div class="font-bold text-slate-900 text-xs">{{ sub.plan_name }}</div>
+                <div class="text-[11px] text-slate-500 capitalize">{{ sub.billing_cycle }} · {{ format_inr(sub.expected_amount) }}</div>
+              {% else %}
+                <span class="text-slate-400 text-xs">No Plan</span>
+              {% endif %}
+            </td>
+
+            <td class="font-bold text-slate-900 text-xs">
+              {{ inst.student_count }}{% if sub and sub.student_limit %} / {{ sub.student_limit }}{% endif %}
+            </td>
+
+            <td class="text-xs text-slate-600 whitespace-nowrap">
+              {% if sub and sub.start_date %}
+                <div>{{ sub.start_date[:10] }}</div>
+                <div class="text-[10.5px] text-slate-400">to {{ sub.expiry_date[:10] }}</div>
+              {% elif sub %}
+                <span class="text-slate-500">{{ sub.duration_days }} days (pending activation)</span>
+              {% else %}
+                -
+              {% endif %}
+            </td>
+
+            <td>
+              {% if sub %}
+                {% if sub.status == 'ACTIVE' %}
+                  <span class="badge badge-success text-[11px]">ACTIVE</span>
+                {% elif sub.status == 'PENDING_PAYMENT' or sub.status == 'PENDING_VERIFICATION' %}
+                  <span class="badge badge-warning text-[11px]">{{ sub.status }}</span>
+                {% elif sub.status == 'REJECTED' %}
+                  <span class="badge badge-danger text-[11px]">REJECTED</span>
+                {% else %}
+                  <span class="badge badge-neutral text-[11px]">{{ sub.status }}</span>
+                {% endif %}
+              {% endif %}
+            </td>
+
+            <td>
+              {% if sub and (sub.plan_code == 'ENTERPRISE' or sub.is_custom_quote) and sub.status != 'ACTIVE' %}
+              <form method="post" action="{{ url_for('admin.update_custom_quote', subscription_id=sub.subscription_id) }}" class="flex flex-wrap gap-1.5 items-center">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input name="expected_amount" type="number" step="0.01" min="1" required placeholder="Amount ₹"
+                       value="{{ sub.expected_amount if sub.expected_amount is not none else '' }}"
+                       class="w-24 h-8 rounded border border-slate-200 px-2 text-xs bg-white text-slate-800">
+                <input name="student_limit" type="number" min="1" required placeholder="Limit"
+                       value="{{ sub.student_limit if sub.student_limit is not none else '' }}"
+                       class="w-20 h-8 rounded border border-slate-200 px-2 text-xs bg-white text-slate-800">
+                <input name="duration_days" type="number" min="1" required placeholder="Days"
+                       value="{{ sub.duration_days or 30 }}"
+                       class="w-16 h-8 rounded border border-slate-200 px-2 text-xs bg-white text-slate-800">
+                <button type="submit" class="btn-primary text-xs py-1 px-2.5">Save Quote</button>
+              </form>
+              {% else %}
+              <span class="text-xs text-slate-400">Standard / Verified</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="8" class="py-10 text-center text-slate-400 text-xs">No institutes registered yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

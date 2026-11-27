@@ -1,205 +1,48 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
+{% block title %}Edit test {{ entry_num }}{% endblock %}
+{% block page_label %}Edit marks{% endblock %}
+{% block content %}
+<div class="max-w-xl">
+  <a class="text-sm font-semibold text-[#1d4e89]" href="{{ url_for('student_detail', roll_no=roll_no) }}">Back to {{ record.name }}</a>
+  <h1 class="mt-3 text-2xl font-extrabold text-[#0b1f3a]">Edit {{ course_meta.label }} test #{{ entry_num }}</h1>
+  <p class="text-sm text-[#5c6b80] mt-1">Roll {{ roll_no }}. Changing the name updates every test for this student in {{ course_meta.label }}.</p>
 
-<head>
-  <meta charset="utf-8" />
-  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-  <title>Edit Test Record - {{ record.name }} (Roll No: {{ roll_no }})</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-    rel="stylesheet" />
-  <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #f7f9fb;
-      min-height: 100dvh;
-    }
-
-    .material-symbols-outlined {
-      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-    }
-  </style>
-</head>
-
-<body class="bg-[#f7f9fb] text-[#191c1e]">
-
-  <!-- TopAppBar -->
-  <header class="fixed top-0 w-full bg-[#f7f9fb] border-b border-[#c6c6cd] flex justify-between items-center px-8 h-16 z-40">
-    <div class="flex items-center gap-2">
-      <span class="material-symbols-outlined text-black">school</span>
-      <h1 class="text-xl font-bold text-black">Student Record System</h1>
+  <form method="post" class="panel p-6 mt-6 space-y-4" id="editForm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if error %}
+    <div class="rounded-lg border border-[#f3c1bc] bg-[#fef3f2] text-[#b42318] text-sm font-semibold px-4 py-3">{{ error }}</div>
+    {% endif %}
+    <div>
+      <label class="block text-sm font-semibold mb-1" for="student_name">Student name</label>
+      <input class="field" id="student_name" name="student_name" required value="{{ record.name }}">
     </div>
-    <div class="flex items-center gap-4">
-      <nav class="hidden md:flex items-center gap-2">
-        <a class="text-[#45464d] hover:bg-[#eceef0] px-3 py-1 rounded-full text-sm font-semibold flex items-center gap-1"
-          href="/sendmarks">
-          <span class="material-symbols-outlined text-[18px]">edit_note</span> Data Entry
-        </a>
-        <a class="text-[#45464d] hover:bg-[#eceef0] px-3 py-1 rounded-full text-sm font-semibold flex items-center gap-1"
-          href="/analysis">
-          <span class="material-symbols-outlined text-[18px]">analytics</span> Performance Analysis
-        </a>
-        <a class="text-[#45464d] hover:bg-[#eceef0] px-3 py-1 rounded-full text-sm font-semibold flex items-center gap-1"
-          href="/class-performance">
-          <span class="material-symbols-outlined text-[18px]">groups</span> Class Performance
-        </a>
-        <a class="text-[#45464d] hover:bg-[#eceef0] px-3 py-1 rounded-full text-sm font-semibold flex items-center gap-1"
-          href="/all-students">
-          <span class="material-symbols-outlined text-[18px]">badge</span> All Students
-        </a>
-      </nav>
-      <a href="/logout" class="text-red-600 text-sm font-semibold hover:underline">Logout</a>
-    </div>
-  </header>
-
-  <!-- Sidebar -->
-  <aside class="fixed left-0 top-0 h-full w-64 bg-[#f7f9fb] border-r border-[#c6c6cd] hidden md:flex flex-col pt-20 pb-4">
-    <div class="px-6 mb-6">
-      <span class="text-lg font-bold text-black uppercase tracking-tight">Academic Portal</span>
-    </div>
-    <nav class="flex-1 space-y-1">
-      <a class="text-[#45464d] mx-2 my-1 px-4 py-3 flex items-center gap-3 hover:bg-[#e6e8ea] rounded-full transition-all text-sm font-semibold"
-        href="/sendmarks">
-        <span class="material-symbols-outlined">edit_note</span><span>Data Entry</span>
-      </a>
-      <a class="text-[#45464d] mx-2 my-1 px-4 py-3 flex items-center gap-3 hover:bg-[#e6e8ea] rounded-full transition-all text-sm font-semibold"
-        href="/analysis">
-        <span class="material-symbols-outlined">analytics</span><span>Performance Analysis</span>
-      </a>
-      <a class="text-[#45464d] mx-2 my-1 px-4 py-3 flex items-center gap-3 hover:bg-[#e6e8ea] rounded-full transition-all text-sm font-semibold"
-        href="/class-performance">
-        <span class="material-symbols-outlined">groups</span><span>Class Performance</span>
-      </a>
-      <a class="text-[#45464d] mx-2 my-1 px-4 py-3 flex items-center gap-3 hover:bg-[#e6e8ea] rounded-full transition-all text-sm font-semibold"
-        href="/all-students">
-        <span class="material-symbols-outlined">badge</span><span>All Students</span>
-      </a>
-    </nav>
-  </aside>
-
-  <!-- Main Content -->
-  <main class="md:ml-64 pt-24 pb-20 px-4 md:px-8 max-w-3xl mx-auto">
-    <!-- Header -->
-    <div class="mb-6 flex items-center gap-4">
-      <a href="/student/{{ roll_no }}"
-        class="w-10 h-10 flex items-center justify-center rounded-full bg-[#e0e3e5] hover:bg-[#c6c6cd] transition-colors">
-        <span class="material-symbols-outlined text-black">arrow_back</span>
-      </a>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      {% for score in record.scores %}
       <div>
-        <p class="text-xs font-semibold text-[#45464d] uppercase tracking-widest">Editing Test Assessment #{{ entry_num }}</p>
-        <h2 class="text-2xl font-bold text-black tracking-tight">Edit Marks Record</h2>
+        <label class="block text-sm font-semibold mb-1" for="{{ score.key }}">{{ score.label }}</label>
+        <input class="field score-input" id="{{ score.key }}" name="{{ score.key }}" type="number" min="0" max="100" step="0.5" required value="{{ score.score }}">
       </div>
+      {% endfor %}
     </div>
-
-    <!-- Edit Form Card -->
-    <div class="bg-white border border-[#c6c6cd] rounded-2xl p-6 sm:p-8 shadow-sm">
-      <form action="/edit-entry/{{ roll_no }}/{{ entry_idx }}" method="POST" class="space-y-6">
-        
-        <!-- Student Info Header -->
-        <div class="bg-[#f2f4f6] p-4 rounded-xl border border-[#c6c6cd] flex flex-col sm:flex-row justify-between sm:items-center gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-[#45464d] uppercase">Student Name</label>
-            <input type="text" name="student_name" value="{{ record.name }}" required
-              class="mt-1 font-bold text-black bg-white border border-[#c6c6cd] rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-black w-full sm:w-64" />
-          </div>
-          <div>
-            <span class="block text-xs font-semibold text-[#45464d] uppercase">Roll Number</span>
-            <span class="font-mono font-bold text-black text-base">{{ roll_no }}</span>
-          </div>
-        </div>
-
-        <!-- Marks Input Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- Math -->
-          <div class="space-y-1">
-            <label class="block text-sm font-semibold text-black flex items-center justify-between">
-              <span>Mathematics Marks</span>
-              <span class="text-xs text-[#45464d]">Max: 100</span>
-            </label>
-            <input type="number" step="0.5" min="0" max="100" name="math" id="math" value="{{ record.math }}" required
-              oninput="calcPreview()"
-              class="w-full px-4 py-2 border border-[#c6c6cd] rounded-lg text-sm bg-white focus:outline-none focus:border-black font-semibold" />
-          </div>
-
-          <!-- English -->
-          <div class="space-y-1">
-            <label class="block text-sm font-semibold text-black flex items-center justify-between">
-              <span>English Literature Marks</span>
-              <span class="text-xs text-[#45464d]">Max: 100</span>
-            </label>
-            <input type="number" step="0.5" min="0" max="100" name="english" id="english" value="{{ record.english }}" required
-              oninput="calcPreview()"
-              class="w-full px-4 py-2 border border-[#c6c6cd] rounded-lg text-sm bg-white focus:outline-none focus:border-black font-semibold" />
-          </div>
-
-          <!-- Chemistry -->
-          <div class="space-y-1">
-            <label class="block text-sm font-semibold text-black flex items-center justify-between">
-              <span>Chemistry Marks</span>
-              <span class="text-xs text-[#45464d]">Max: 100</span>
-            </label>
-            <input type="number" step="0.5" min="0" max="100" name="chemistry" id="chemistry" value="{{ record.chemistry }}" required
-              oninput="calcPreview()"
-              class="w-full px-4 py-2 border border-[#c6c6cd] rounded-lg text-sm bg-white focus:outline-none focus:border-black font-semibold" />
-          </div>
-
-          <!-- Physics -->
-          <div class="space-y-1">
-            <label class="block text-sm font-semibold text-black flex items-center justify-between">
-              <span>Physics Marks</span>
-              <span class="text-xs text-[#45464d]">Max: 100</span>
-            </label>
-            <input type="number" step="0.5" min="0" max="100" name="physics" id="physics" value="{{ record.physics }}" required
-              oninput="calcPreview()"
-              class="w-full px-4 py-2 border border-[#c6c6cd] rounded-lg text-sm bg-white focus:outline-none focus:border-black font-semibold" />
-          </div>
-        </div>
-
-        <!-- Real-time Preview Banner -->
-        <div class="bg-[#cce5ff]/40 border border-[#188ace]/30 p-4 rounded-xl flex justify-around text-center">
-          <div>
-            <span class="text-xs font-semibold text-[#45464d] uppercase block">New Total</span>
-            <span id="previewTotal" class="text-2xl font-bold text-black">{{ record.total }}</span>
-            <span class="text-xs text-[#45464d]">/ 400</span>
-          </div>
-          <div class="border-l border-[#c6c6cd] pl-4">
-            <span class="text-xs font-semibold text-[#45464d] uppercase block">New Average</span>
-            <span id="previewAvg" class="text-2xl font-bold text-[#188ace]">{{ record.avg }}%</span>
-          </div>
-        </div>
-
-        <!-- Form Buttons -->
-        <div class="flex justify-end gap-3 pt-2">
-          <a href="/student/{{ roll_no }}"
-            class="px-5 py-2.5 bg-[#e0e3e5] hover:bg-[#c6c6cd] text-black font-semibold rounded-xl text-sm transition-colors">
-            Cancel
-          </a>
-          <button type="submit"
-            class="flex items-center gap-2 px-6 py-2.5 bg-black hover:opacity-90 text-white font-bold rounded-xl text-sm transition-opacity shadow-sm">
-            <span class="material-symbols-outlined text-[18px]">save</span> Save Record Changes
-          </button>
-        </div>
-
-      </form>
+    <p class="text-sm text-[#5c6b80]">Running total <strong id="liveTotal" class="text-[#0b1f3a]">{{ record.total }}</strong> / {{ max_marks }} · average <strong id="liveAvg">{{ record.avg }}%</strong></p>
+    <div class="flex gap-2">
+      <button class="btn-navy" type="submit">Save changes</button>
+      <a class="btn-ghost" href="{{ url_for('student_detail', roll_no=roll_no) }}">Cancel</a>
     </div>
-  </main>
-
-  <script>
-    function calcPreview() {
-      const m = parseFloat(document.getElementById('math').value) || 0;
-      const e = parseFloat(document.getElementById('english').value) || 0;
-      const c = parseFloat(document.getElementById('chemistry').value) || 0;
-      const p = parseFloat(document.getElementById('physics').value) || 0;
-
-      const total = m + e + c + p;
-      const avg = total / 4.0;
-
-      document.getElementById('previewTotal').innerText = total;
-      document.getElementById('previewAvg').innerText = avg.toFixed(1) + '%';
-    }
-  </script>
-
-</body>
-
-</html>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const inputs = document.querySelectorAll('.score-input');
+  const total = document.getElementById('liveTotal');
+  const avg = document.getElementById('liveAvg');
+  function refresh() {
+    let sum = 0;
+    inputs.forEach((input) => { sum += parseFloat(input.value) || 0; });
+    total.textContent = Math.round(sum * 10) / 10;
+    avg.textContent = (inputs.length ? Math.round((sum / inputs.length) * 10) / 10 : 0) + '%';
+  }
+  inputs.forEach((input) => input.addEventListener('input', refresh));
+</script>
+{% endblock %}

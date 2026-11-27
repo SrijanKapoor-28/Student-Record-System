@@ -1,0 +1,47 @@
+[
+    {
+        "name": "Srijan",
+        "roll_no": "01",
+        "course": "JEE",
+        "physics": 67.0,
+        "chemistry": 98.0,
+        "mathematics": 87.0,
+        "total": 252.0,
+        "avg": 84.0,
+        "recorded_at": "2026-11-11",
+        "updated_at": "2026-11-23"
+    },
+    {
+        "name": "Kapoor",
+        "roll_no": "02",
+        "course": "JEE",
+        "physics": 78.0,
+        "chemistry": 89.0,
+        "mathematics": 56.0,
+        "total": 223.0,
+        "avg": 74.3,
+        "recorded_at": "2026-11-11"
+    },
+    {
+        "name": "Srijan",
+        "roll_no": "01",
+        "course": "JEE",
+        "physics": 89.0,
+        "chemistry": 78.0,
+        "mathematics": 77.0,
+        "total": 244.0,
+        "avg": 81.3,
+        "recorded_at": "2026-11-22"
+    },
+    {
+        "name": "Srijan",
+        "roll_no": "01",
+        "course": "JEE",
+        "physics": 99.0,
+        "chemistry": 87.0,
+        "mathematics": 91.0,
+        "total": 277.0,
+        "avg": 92.3,
+        "recorded_at": "2026-11-22"
+    }
+]

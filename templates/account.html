@@ -1,0 +1,165 @@
+{% extends "base.html" if (subscription and subscription.status == 'ACTIVE') else "portal_base.html" %}
+{% set nav = "settings" %}
+{% set portal_nav = "account" %}
+{% block title %}Institute Settings · {{ institute.institute_name }}{% endblock %}
+{% block breadcrumb %}Institute Settings{% endblock %}
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-6 pb-16">
+  <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Institute Settings &amp; Security</h1>
+      <p class="mt-1 text-sm text-slate-500">Manage your institute profile, subscription limits, and account security credentials.</p>
+    </div>
+    {% if subscription and subscription.status == 'ACTIVE' %}
+    <a href="{{ url_for('dashboard_view') }}" class="btn-primary">
+      <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+      <span>Back to Dashboard</span>
+    </a>
+    {% else %}
+    <a href="{{ url_for('sub.payment_status') }}" class="btn-primary">View Payment Status</a>
+    {% endif %}
+  </div>
+
+  {% if error %}
+  <div class="rounded-xl border border-rose-200 bg-rose-50 text-rose-800 px-4 py-3 text-sm font-semibold flex items-center gap-2">
+    <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600"></i>
+    <span>{{ error }}</span>
+  </div>
+  {% endif %}
+  {% if success %}
+  <div class="rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 px-4 py-3 text-sm font-semibold flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+    <span>{{ success }}</span>
+  </div>
+  {% endif %}
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Subscription Card -->
+    <section class="saas-card p-6 space-y-4">
+      <div class="text-xs font-bold uppercase tracking-wider text-blue-600 flex items-center gap-1.5">
+        <i data-lucide="credit-card" class="w-4 h-4"></i>
+        <span>Subscription Status</span>
+      </div>
+      <div>
+        <div class="text-xl font-extrabold text-slate-900">{{ subscription.plan_name if subscription else 'No Plan' }}</div>
+        <div class="text-xs text-slate-500 mt-0.5">Status: <strong class="text-slate-900">{{ effective_status }}</strong></div>
+      </div>
+
+      <dl class="space-y-2.5 text-xs text-slate-600 border-t border-slate-100 pt-4">
+        <div class="flex justify-between items-center">
+          <dt class="text-slate-500">Institute ID</dt>
+          <dd class="font-mono font-bold text-slate-900">{{ institute.institute_id }}</dd>
+        </div>
+        <div class="flex justify-between items-center">
+          <dt class="text-slate-500">Billing Cycle</dt>
+          <dd class="font-semibold text-slate-900">{{ subscription.billing_cycle|capitalize if subscription else '-' }}</dd>
+        </div>
+        <div class="flex justify-between items-center">
+          <dt class="text-slate-500">Student Capacity</dt>
+          <dd class="font-bold text-slate-900">
+            {{ student_count }}{% if subscription and subscription.student_limit %} / {{ subscription.student_limit }}{% endif %}
+          </dd>
+        </div>
+        {% if subscription and subscription.start_date %}
+        <div class="flex justify-between items-center">
+          <dt class="text-slate-500">Activated</dt>
+          <dd class="text-slate-700">{{ subscription.start_date[:10] }}</dd>
+        </div>
+        <div class="flex justify-between items-center">
+          <dt class="text-slate-500">Expires On</dt>
+          <dd class="font-semibold text-slate-900">{{ subscription.expiry_date[:10] }}</dd>
+        </div>
+        {% endif %}
+      </dl>
+
+      {% if subscription and subscription.student_limit %}
+      <div class="pt-2">
+        {% set pct = ((student_count / subscription.student_limit) * 100)|round(0)|int %}
+        <div class="flex justify-between text-[11px] text-slate-500 mb-1">
+          <span>Capacity Meter</span>
+          <span>{{ pct }}%</span>
+        </div>
+        <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
+          <div class="h-2 rounded-full {% if pct >= 90 %}bg-rose-500{% elif pct >= 75 %}bg-amber-500{% else %}bg-blue-600{% endif %}" style="width: {{ [pct, 100]|min }}%;"></div>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="pt-2">
+        <a href="{{ url_for('subscription_hub') }}" class="btn-secondary w-full text-center text-xs">
+          <i data-lucide="layers" class="w-3.5 h-3.5 text-slate-500"></i>
+          <span>View Subscription Hub</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Institute Profile Update -->
+    <section class="saas-card p-6 lg:col-span-2 space-y-6">
+      <form method="post" action="{{ url_for('sub.account_settings') }}" class="space-y-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="update_profile">
+        <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+          <i data-lucide="building-2" class="w-4 h-4 text-blue-600"></i>
+          <span>Institute Profile</span>
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Institute Name</label>
+            <input class="field bg-slate-50 text-slate-500 cursor-not-allowed" value="{{ institute.institute_name }}" disabled>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Email Address</label>
+            <input class="field bg-slate-50 text-slate-500 cursor-not-allowed" value="{{ institute.email }}" disabled>
+          </div>
+          <div>
+            <label for="owner_name" class="block text-xs font-semibold text-slate-700 mb-1">Owner Name</label>
+            <input id="owner_name" name="owner_name" class="field" required value="{{ institute.owner_name }}">
+          </div>
+          <div>
+            <label for="mobile" class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number</label>
+            <input id="mobile" name="mobile" class="field" required value="{{ institute.mobile }}">
+          </div>
+        </div>
+        <div>
+          <label for="address" class="block text-xs font-semibold text-slate-700 mb-1">Institute Address</label>
+          <textarea id="address" name="address" rows="2" required class="w-full border border-slate-200 rounded-lg p-2.5 text-xs bg-white text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 transition">{{ institute.address }}</textarea>
+        </div>
+        <button type="submit" class="btn-primary text-xs">
+          <i data-lucide="check" class="w-3.5 h-3.5"></i>
+          <span>Save Profile Changes</span>
+        </button>
+      </form>
+
+      <hr class="border-slate-100">
+
+      <form method="post" action="{{ url_for('sub.account_settings') }}" class="space-y-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="change_password">
+        <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+          <i data-lucide="key-round" class="w-4 h-4 text-indigo-600"></i>
+          <span>Change Security Password</span>
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="current_password" class="block text-xs font-semibold text-slate-700 mb-1">Current Password</label>
+            <input id="current_password" name="current_password" type="password" required class="field text-xs">
+          </div>
+          <div>
+            <label for="new_password" class="block text-xs font-semibold text-slate-700 mb-1">New Password</label>
+            <input id="new_password" name="new_password" type="password" required minlength="6" class="field text-xs">
+          </div>
+          <div>
+            <label for="confirm_password" class="block text-xs font-semibold text-slate-700 mb-1">Confirm Password</label>
+            <input id="confirm_password" name="confirm_password" type="password" required minlength="6" class="field text-xs">
+          </div>
+        </div>
+        <button type="submit" class="btn-secondary text-xs">
+          <i data-lucide="lock" class="w-3.5 h-3.5 text-slate-500"></i>
+          <span>Update Password</span>
+        </button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Coaching Institute Portal{% endblock %} · Student Record System</title>
+  
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Material Symbols fallback -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  
+  <!-- Custom Enterprise CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="bg-[#f8fafc] text-[#0f172a] min-h-screen flex flex-col font-[Inter] antialiased">
+
+  <!-- Desktop & Tablet Collapsible Sidebar -->
+  <aside id="appSidebar" class="hidden md:flex fixed left-0 top-0 h-full w-64 bg-[#0f172a] text-slate-300 flex-col z-30 border-r border-slate-800 shadow-xl overflow-hidden select-none">
+    
+    <!-- Sidebar Header: Institute Brand -->
+    <div class="h-16 px-4 border-b border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-blue-600 text-white font-black text-sm flex items-center justify-center shrink-0 shadow-sm">
+          {% if current_institute and current_institute.institute_name %}
+            {{ current_institute.institute_name[:2]|upper }}
+          {% else %}
+            SR
+          {% endif %}
+        </div>
+        <div class="sidebar-header-text min-w-0">
+          <div class="text-[13px] font-bold text-white tracking-tight truncate">
+            {{ current_institute.institute_name if current_institute else "Coaching Portal" }}
+          </div>
+          <div class="text-[10.5px] font-medium text-slate-400 flex items-center gap-1.5 truncate">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            {{ current_subscription.plan_name if current_subscription else "Standard SaaS" }}
+          </div>
+        </div>
+      </div>
+      
+      <!-- Collapse Toggle Icon -->
+      <button type="button" onclick="toggleSidebar()" class="sidebar-text p-1.5 rounded-md hover:bg-slate-800 text-slate-400 hover:text-white transition" title="Collapse sidebar">
+        <i data-lucide="chevrons-left" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- Active Stream Switcher Quick Badge -->
+    <div class="sidebar-section-header px-4 pt-3 pb-1 flex items-center justify-between">
+      <span>Stream Context</span>
+      {% if active_course %}
+        <span class="badge {% if active_course == 'JEE' %}badge-jee{% else %}badge-neet{% endif %} text-[10px] py-0">{{ active_course }}</span>
+      {% else %}
+        <span class="badge badge-neutral text-[10px] py-0">All Streams</span>
+      {% endif %}
+    </div>
+
+    <!-- Scrollable Navigation Items -->
+    <nav class="flex-1 overflow-y-auto py-1 space-y-4">
+      
+      <!-- Group 1: MAIN -->
+      <div>
+        <div class="sidebar-section-header">Main</div>
+        <a class="sidebar-nav-link {% if nav == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard_view') }}" data-label="Dashboard">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-text">Dashboard</span>
+        </a>
+        <a class="sidebar-nav-link {% if nav == 'students' %}active{% endif %}" href="{{ url_for('students_directory') }}" data-label="Students">
+          <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-text">Students</span>
+        </a>
+        <a class="sidebar-nav-link {% if nav == 'teachers' %}active{% endif %}" href="{{ url_for('teachers_view') }}" data-label="Teachers">
+          <i data-lucide="user-check" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-text">Teachers</span>
+        </a>
+        <a class="sidebar-nav-link {% if nav == 'courses' %}active{% endif %}" href="{{ url_for('course_select') }}" data-label="Courses">
+          <i data-lucide="layers" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-text">Courses</span>
+        </a>
+        <a class="sidebar-nav-link {% if nav == 'subjects' %}active{% endif %}" href="{{ url_for('subjects_view') }}" data-label="Subjects">
+          <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-text">Subjects</span>
+        </a>
+      </div>
+
+      <!-- Group 2: ACADEMICS -->
+      <div>
+        <div class="sidebar-section-header">Academics</div>
+        <a class="sidebar-nav-link {% if nav == 'examinations' %}active{% endif %}" href="{{ url_for('examinations_view') }}" data-label="Examinations">
+          <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-text">Examinations</span>
+        </a>
+        <a class="sidebar-nav-link {% if nav == 'analysis' or nav == 'performance' %}active{% endif %}" href="{{ url_for('performance_analytics') }}" data-label="Performance Analytics">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-text">Performance Analytics</span>
+        </a>
+        <a class="sidebar-nav-link {% if nav == 'reports' %}active{% endif %}" href="{{ url_for('reports_hub') }}" data-label="Reports">
+          <i data-lucide="pie-chart" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-text">Reports</span>
+        </a>
+      </div>
+
+      <!-- Group 3: ADMINISTRATION -->
+      <div>
+        <div class="sidebar-section-header">Administration</div>
+        <a class="sidebar-nav-link {% if nav == 'subscription' %}active{% endif %}" href="{{ url_for('subscription_hub') }}" data-label="Subscription &amp; Billing">
+          <i data-lucide="credit-card" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-text">Subscription &amp; Billing</span>
+        </a>
+        <a class="sidebar-nav-link {% if nav == 'payment-history' %}active{% endif %}" href="{{ url_for('payment_history') }}" data-label="Payment History">
+          <i data-lucide="receipt" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-text">Payment History</span>
+        </a>
+        <a class="sidebar-nav-link {% if nav == 'settings' or nav == 'account' %}active{% endif %}" href="{{ url_for('institute_settings') }}" data-label="Institute Settings">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-text">Institute Settings</span>
+        </a>
+      </div>
+
+    </nav>
+
+    <!-- Sidebar Footer: User Profile Card -->
+    <div class="h-16 px-4 border-t border-slate-800 flex items-center justify-between bg-slate-950/40">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-full bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center shrink-0 border border-slate-600">
+          {{ teacher_email[:2]|upper if teacher_email else "U" }}
+        </div>
+        <div class="sidebar-footer-text min-w-0">
+          <div class="text-[12px] font-semibold text-white truncate max-w-[130px]">
+            {{ current_institute.owner_name if current_institute else "Administrator" }}
+          </div>
+          <div class="text-[10px] text-slate-400 truncate max-w-[130px]">
+            {{ teacher_email }}
+          </div>
+        </div>
+      </div>
+      <a href="{{ url_for('logout') }}" class="p-1.5 rounded-md hover:bg-slate-800 text-slate-400 hover:text-rose-400 transition" title="Sign Out">
+        <i data-lucide="log-out" class="w-4 h-4"></i>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Mobile Drawer Overlay -->
+  <div id="mobileDrawerOverlay" class="fixed inset-0 bg-slate-900/60 z-40 hidden md:hidden transition-opacity" onclick="toggleMobileDrawer()"></div>
+
+  <!-- Mobile Sidebar Drawer -->
+  <aside id="mobileDrawer" class="fixed left-0 top-0 h-full w-72 bg-[#0f172a] text-slate-300 flex flex-col z-50 transform -translate-x-full transition-transform md:hidden shadow-2xl">
+    <div class="h-16 px-4 border-b border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-blue-600 text-white font-bold text-sm flex items-center justify-center">
+          {{ current_institute.institute_name[:2]|upper if current_institute else "SR" }}
+        </div>
+        <div class="text-sm font-bold text-white truncate">
+          {{ current_institute.institute_name if current_institute else "Coaching Portal" }}
+        </div>
+      </div>
+      <button type="button" onclick="toggleMobileDrawer()" class="p-2 text-slate-400 hover:text-white">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+    
+    <nav class="flex-1 overflow-y-auto py-3 space-y-3 px-2">
+      <div>
+        <div class="sidebar-section-header">Main</div>
+        <a class="sidebar-nav-link" href="{{ url_for('dashboard_view') }}">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+          <span>Dashboard</span>
+        </a>
+        <a class="sidebar-nav-link" href="{{ url_for('students_directory') }}">
+          <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+          <span>Students</span>
+        </a>
+        <a class="sidebar-nav-link" href="{{ url_for('teachers_view') }}">
+          <i data-lucide="user-check" class="w-4 h-4 shrink-0"></i>
+          <span>Teachers</span>
+        </a>
+        <a class="sidebar-nav-link" href="{{ url_for('course_select') }}">
+          <i data-lucide="layers" class="w-4 h-4 shrink-0"></i>
+          <span>Courses</span>
+        </a>
+        <a class="sidebar-nav-link" href="{{ url_for('subjects_view') }}">
+          <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
+          <span>Subjects</span>
+        </a>
+      </div>
+      <div>
+        <div class="sidebar-section-header">Academics</div>
+        <a class="sidebar-nav-link" href="{{ url_for('examinations_view') }}">
+          <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
+          <span>Examinations</span>
+        </a>
+        <a class="sidebar-nav-link" href="{{ url_for('performance_analytics') }}">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
+          <span>Performance Analytics</span>
+        </a>
+        <a class="sidebar-nav-link" href="{{ url_for('reports_hub') }}">
+          <i data-lucide="pie-chart" class="w-4 h-4 shrink-0"></i>
+          <span>Reports</span>
+        </a>
+      </div>
+      <div>
+        <div class="sidebar-section-header">Administration</div>
+        <a class="sidebar-nav-link" href="{{ url_for('subscription_hub') }}">
+          <i data-lucide="credit-card" class="w-4 h-4 shrink-0"></i>
+          <span>Subscription &amp; Billing</span>
+        </a>
+        <a class="sidebar-nav-link" href="{{ url_for('payment_history') }}">
+          <i data-lucide="receipt" class="w-4 h-4 shrink-0"></i>
+          <span>Payment History</span>
+        </a>
+        <a class="sidebar-nav-link" href="{{ url_for('institute_settings') }}">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+          <span>Institute Settings</span>
+        </a>
+      </div>
+    </nav>
+    <div class="p-4 border-t border-slate-800 flex items-center justify-between">
+      <div class="text-xs text-slate-400 truncate">{{ teacher_email }}</div>
+      <a href="{{ url_for('logout') }}" class="text-xs text-rose-400 font-semibold">Logout</a>
+    </div>
+  </aside>
+
+  <!-- Main Content Layout wrapper -->
+  <div id="appMainContent" class="md:ml-64 flex flex-col min-h-screen transition-all">
+    
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-20 h-16 bg-white border-b border-slate-200/90 flex items-center justify-between px-4 md:px-8 shadow-xs">
+      
+      <!-- Left: Mobile Toggle + Breadcrumbs -->
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="toggleMobileDrawer()" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <button type="button" id="sidebarCollapseBtn" onclick="toggleSidebar()" class="hidden md:inline-flex p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition" title="Toggle Sidebar">
+          <i data-lucide="panel-left" class="w-4 h-4"></i>
+        </button>
+        
+        <div class="flex items-center gap-2 text-xs md:text-sm text-slate-500 truncate">
+          <a href="{{ url_for('dashboard_view') }}" class="font-medium hover:text-slate-900 transition">Portal</a>
+          <span class="text-slate-300">/</span>
+          <span class="font-semibold text-slate-900 truncate">{% block breadcrumb %}Overview{% endblock %}</span>
+        </div>
+      </div>
+
+      <!-- Center: Global Quick Search Input -->
+      <div class="hidden lg:flex items-center relative w-72 xl:w-96">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none"></i>
+        <input type="search" id="globalSearchInput" placeholder="Search students, roll no, exams..." 
+               class="w-full h-9 pl-9 pr-12 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 transition"
+               onkeydown="if(event.key==='Enter'){ handleGlobalSearch(this.value); }">
+        <span class="absolute right-2.5 text-[10px] font-semibold text-slate-400 bg-slate-200/60 rounded px-1.5 py-0.5">Ctrl K</span>
+      </div>
+
+      <!-- Right: Stream Switcher, Notifications, Help, Profile -->
+      <div class="flex items-center gap-2.5">
+        
+        <!-- Stream Quick Dropdown / Switcher -->
+        <div class="relative">
+          <button type="button" onclick="toggleDropdown('streamDropdown')" class="h-9 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition shadow-xs">
+            {% if active_course == 'JEE' %}
+              <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+              <span>JEE Stream</span>
+            {% elif active_course == 'NEET' %}
+              <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+              <span>NEET Stream</span>
+            {% else %}
+              <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+              <span>All Streams</span>
+            {% endif %}
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+          </button>
+          
+          <div id="streamDropdown" class="hidden absolute right-0 mt-1.5 w-48 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-40 text-xs">
+            <div class="px-3 py-1.5 font-bold text-slate-400 uppercase text-[10px]">Select Active Stream</div>
+            <form method="post" action="{{ url_for('select_course') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" name="course" value="JEE" class="w-full text-left px-3 py-2 hover:bg-slate-50 flex items-center justify-between {% if active_course == 'JEE' %}font-bold text-indigo-700 bg-indigo-50/50{% endif %}">
+                <span>JEE (Physics, Chem, Math)</span>
+                {% if active_course == 'JEE' %}<i data-lucide="check" class="w-3.5 h-3.5"></i>{% endif %}
+              </button>
+              <button type="submit" name="course" value="NEET" class="w-full text-left px-3 py-2 hover:bg-slate-50 flex items-center justify-between {% if active_course == 'NEET' %}font-bold text-teal-700 bg-teal-50/50{% endif %}">
+                <span>NEET (Physics, Chem, Bio)</span>
+                {% if active_course == 'NEET' %}<i data-lucide="check" class="w-3.5 h-3.5"></i>{% endif %}
+              </button>
+            </form>
+            <div class="border-t border-slate-100 my-1"></div>
+            <a href="{{ url_for('course_select') }}" class="block px-3 py-2 hover:bg-slate-50 text-slate-600 font-medium">
+              View Course Hub
+            </a>
+          </div>
+        </div>
+
+        <!-- Notification Bell -->
+        <div class="relative">
+          <button type="button" onclick="toggleDropdown('notificationsDropdown')" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition relative">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            {% if unread_notifications and unread_notifications|length > 0 %}
+              <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-blue-600"></span>
+            {% endif %}
+          </button>
+          
+          <div id="notificationsDropdown" class="hidden absolute right-0 mt-1.5 w-80 bg-white border border-slate-200 rounded-xl shadow-xl z-40 overflow-hidden">
+            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-900">Notifications</span>
+              <a href="{{ url_for('subscription_hub') }}" class="text-[11px] font-semibold text-blue-600 hover:underline">View All</a>
+            </div>
+            <div class="max-h-64 overflow-y-auto divide-y divide-slate-100">
+              {% if unread_notifications %}
+                {% for n in unread_notifications[:4] %}
+                  <div class="p-3 text-xs hover:bg-slate-50 transition">
+                    <div class="font-semibold text-slate-900">{{ n.title }}</div>
+                    <div class="text-slate-500 mt-0.5 line-clamp-2 leading-relaxed">{{ n.message }}</div>
+                    <div class="text-[10px] text-slate-400 mt-1">{{ n.created_at }}</div>
+                  </div>
+                {% endfor %}
+              {% else %}
+                <div class="p-6 text-center text-xs text-slate-400">
+                  <i data-lucide="bell-off" class="w-6 h-6 mx-auto mb-2 text-slate-300"></i>
+                  No new notifications.
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Help / Quick Shortcuts Modal Trigger -->
+        <button type="button" onclick="openModal('helpShortcutsModal')" class="hidden sm:inline-flex p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition" title="Help &amp; Shortcuts">
+          <i data-lucide="help-circle" class="w-4 h-4"></i>
+        </button>
+
+        <!-- User Profile Dropdown -->
+        <div class="relative">
+          <button type="button" onclick="toggleDropdown('userProfileDropdown')" class="flex items-center gap-2 p-1 pl-2 rounded-lg hover:bg-slate-100 transition">
+            <div class="w-7 h-7 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center">
+              {{ teacher_email[:1]|upper if teacher_email else "A" }}
+            </div>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 hidden sm:inline"></i>
+          </button>
+          
+          <div id="userProfileDropdown" class="hidden absolute right-0 mt-1.5 w-56 bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-40 text-xs">
+            <div class="px-4 py-2 border-b border-slate-100">
+              <div class="font-bold text-slate-900 truncate">{{ current_institute.owner_name if current_institute else "Institute Owner" }}</div>
+              <div class="text-[11px] text-slate-500 truncate">{{ teacher_email }}</div>
+            </div>
+            <a href="{{ url_for('institute_settings') }}" class="flex items-center gap-2.5 px-4 py-2 hover:bg-slate-50 text-slate-700">
+              <i data-lucide="settings" class="w-3.5 h-3.5 text-slate-400"></i>
+              <span>Institute Settings</span>
+            </a>
+            <a href="{{ url_for('subscription_hub') }}" class="flex items-center gap-2.5 px-4 py-2 hover:bg-slate-50 text-slate-700">
+              <i data-lucide="credit-card" class="w-3.5 h-3.5 text-slate-400"></i>
+              <span>Subscription &amp; Capacity</span>
+            </a>
+            <div class="border-t border-slate-100 my-1"></div>
+            <a href="{{ url_for('logout') }}" class="flex items-center gap-2.5 px-4 py-2 hover:bg-rose-50 text-rose-600 font-semibold">
+              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+              <span>Sign Out</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Global Flash Alerts Notification Container -->
+    <div class="px-4 md:px-8 pt-4">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="space-y-2 mb-2">
+            {% for category, msg in messages %}
+              <div class="flex items-center justify-between p-3.5 rounded-xl text-xs md:text-sm font-semibold border shadow-xs {% if category == 'error' or category == 'danger' %}bg-rose-50 border-rose-200 text-rose-800{% elif category == 'success' %}bg-emerald-50 border-emerald-200 text-emerald-800{% else %}bg-blue-50 border-blue-200 text-blue-800{% endif %}">
+                <div class="flex items-center gap-2.5">
+                  {% if category == 'error' or category == 'danger' %}
+                    <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 shrink-0"></i>
+                  {% elif category == 'success' %}
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                  {% else %}
+                    <i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0"></i>
+                  {% endif %}
+                  <span>{{ msg }}</span>
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" class="p-1 hover:opacity-70">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    <!-- Main Page Content Block -->
+    <main class="flex-1 px-4 md:px-8 py-6 pb-20">
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- Enterprise Footer -->
+    <footer class="h-12 border-t border-slate-200 bg-white px-4 md:px-8 flex items-center justify-between text-xs text-slate-400 no-print">
+      <div>
+        &copy; 2026 {{ current_institute.institute_name if current_institute else "Coaching Institute Portal" }} · Powered by Student Record System SaaS
+      </div>
+      <div class="flex items-center gap-4">
+        <span>Capacity: {{ current_student_count|default(0) }}/{{ current_subscription.student_limit if current_subscription and current_subscription.student_limit else "Unlimited" }}</span>
+        <span>PhonePe Verified</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Help & Shortcuts Modal -->
+  <div id="helpShortcutsModal" class="modal-backdrop">
+    <div class="modal-content p-6 max-w-md">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+          <i data-lucide="keyboard" class="w-4 h-4 text-blue-600"></i>
+          <span>Portal Shortcuts &amp; Guide</span>
+        </div>
+        <button type="button" onclick="closeModal('helpShortcutsModal')" class="p-1 text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="mt-4 space-y-3 text-xs text-slate-600">
+        <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50">
+          <span>Global Search (Students, Exams, Faculty)</span>
+          <kbd class="px-2 py-0.5 rounded bg-white border border-slate-200 font-mono text-[10px]">Ctrl + K</kbd>
+        </div>
+        <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50">
+          <span>Toggle Collapsible Sidebar</span>
+          <kbd class="px-2 py-0.5 rounded bg-white border border-slate-200 font-mono text-[10px]">Left Panel Icon</kbd>
+        </div>
+        <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50">
+          <span>Print / Export Report Card</span>
+          <kbd class="px-2 py-0.5 rounded bg-white border border-slate-200 font-mono text-[10px]">Ctrl + P</kbd>
+        </div>
+        <p class="pt-2 text-slate-400 text-[11px] leading-relaxed">
+          Need assistance with your PhonePe subscription or batch settings? Visit <a href="{{ url_for('subscription_hub') }}" class="text-blue-600 underline">Subscription &amp; Billing</a> or contact your platform administrator.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core Layout JavaScript -->
+  <script>
+    // Initialize Lucide icons
+    if (window.lucide) {
+      lucide.createIcons();
+    }
+
+    // Sidebar collapse state with localStorage persistence
+    function toggleSidebar() {
+      document.body.classList.toggle('sidebar-collapsed');
+      const isCollapsed = document.body.classList.contains('sidebar-collapsed');
+      localStorage.setItem('srs_sidebar_collapsed', isCollapsed ? '1' : '0');
+    }
+
+    // Restore sidebar state
+    if (localStorage.getItem('srs_sidebar_collapsed') === '1') {
+      document.body.classList.add('sidebar-collapsed');
+    }
+
+    // Mobile drawer toggle
+    function toggleMobileDrawer() {
+      const drawer = document.getElementById('mobileDrawer');
+      const overlay = document.getElementById('mobileDrawerOverlay');
+      const isOpen = !drawer.classList.contains('-translate-x-full');
+      if (isOpen) {
+        drawer.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      } else {
+        drawer.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      }
+    }
+
+    // Generic Dropdown Toggle
+    function toggleDropdown(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const wasHidden = el.classList.contains('hidden');
+      document.querySelectorAll('#streamDropdown, #notificationsDropdown, #userProfileDropdown').forEach(d => d.classList.add('hidden'));
+      if (wasHidden) el.classList.remove('hidden');
+    }
+
+    // Close dropdowns on outside click
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('#streamDropdown, #notificationsDropdown, #userProfileDropdown, button[onclick^="toggleDropdown"]')) {
+        document.querySelectorAll('#streamDropdown, #notificationsDropdown, #userProfileDropdown').forEach(d => d.classList.add('hidden'));
+      }
+    });
+
+    // Modals helper
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove('hidden');
+        el.classList.add('open');
+        el.style.display = 'flex';
+      }
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove('open');
+        el.style.display = 'none';
+      }
+    }
+
+    // Global search handler
+    function handleGlobalSearch(query) {
+      const q = (query || '').trim();
+      if (!q) return;
+      window.location.href = "{{ url_for('students_directory') }}?search=" + encodeURIComponent(q);
+    }
+
+    // Global keyboard shortcuts (Ctrl+K)
+    document.addEventListener('keydown', function(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const searchInput = document.getElementById('globalSearchInput');
+        if (searchInput) searchInput.focus();
+      }
+    });
+  </script>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

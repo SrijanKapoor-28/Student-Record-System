@@ -1,256 +1,186 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="utf-8" />
-  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-  <title>Report Card - {{ student_name }} (Roll No: {{ roll_no }})</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-    rel="stylesheet" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ course_meta.label }} Progress Report · {{ student_name }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
   <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #f7f9fb;
-      color: #191c1e;
-    }
-
-    .material-symbols-outlined {
-      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-    }
-
-    /* Print styles for official report card printing */
+    body { font-family: 'Inter', sans-serif; background: #f8fafc; color: #0f172a; }
     @media print {
-      body {
-        background-color: #ffffff !important;
-        color: #000000 !important;
-      }
-
-      .no-print {
-        display: none !important;
-      }
-
-      .print-shadow-none {
-        box-shadow: none !important;
-        border-color: #000000 !important;
-      }
-
-      .page-break-inside-avoid {
-        page-break-inside: avoid;
-      }
+      body { background: white !important; padding: 0 !important; }
+      .no-print { display: none !important; }
+      .sheet { box-shadow: none !important; border-color: #cbd5e1 !important; margin: 0 !important; width: 100% !important; max-width: 100% !important; border-radius: 0 !important; }
     }
   </style>
 </head>
-
-<body class="min-h-screen pb-16">
-
-  <!-- Action Header Bar (Hidden during print) -->
-  <header class="no-print bg-[#191c1e] text-white py-4 px-6 mb-8 shadow-md sticky top-0 z-50">
-    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+<body class="min-h-screen pb-12 antialiased">
+  
+  <!-- Screen Navigation Header -->
+  <header class="no-print bg-[#0f172a] text-white border-b border-slate-800">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div class="flex items-center gap-3">
-        <a href="/student/{{ roll_no }}"
-          class="flex items-center gap-1 text-gray-300 hover:text-white text-sm font-semibold transition-colors">
-          <span class="material-symbols-outlined text-[18px]">arrow_back</span> Back to Profile
+        <a class="text-xs font-semibold text-slate-300 hover:text-white flex items-center gap-1.5 transition" href="{{ url_for('student_detail', roll_no=roll_no) }}">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Back to Profile</span>
         </a>
-        <span class="text-gray-600">|</span>
-        <span class="text-sm text-gray-300">Official Progress Report Card</span>
+        <span class="text-slate-600">|</span>
+        <span class="text-xs text-slate-400">Official Student Evaluation Sheet</span>
       </div>
-      <div class="flex items-center gap-3">
-        <a href="/all-students"
-          class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-xs font-semibold rounded-lg transition-colors">
-          All Students
+      <div class="flex items-center gap-2">
+        <a class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition" href="{{ url_for('students_directory') }}">
+          Student Roster
         </a>
-        <button onclick="window.print()"
-          class="flex items-center gap-2 bg-[#188ace] hover:bg-[#1474af] text-white px-4 py-2 rounded-lg text-sm font-bold shadow transition-all">
-          <span class="material-symbols-outlined text-[18px]">print</span> Print / Save PDF
+        <button type="button" class="text-xs font-bold px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white flex items-center gap-1.5 transition shadow-sm" onclick="window.print()">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          <span>Print / Save PDF</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Report Card Document Container -->
-  <main class="max-w-4xl mx-auto px-4">
-    <div
-      class="bg-white border-2 border-black rounded-2xl p-8 sm:p-12 shadow-xl print-shadow-none relative overflow-hidden">
+  <!-- Printable Official Report Card Document -->
+  <main class="max-w-4xl mx-auto px-4 py-8">
+    <article class="sheet bg-white border border-slate-200 rounded-2xl p-8 sm:p-12 shadow-sm">
+      
+      <!-- Top Institute Header Block -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b-2 border-slate-900 pb-6 gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-xl bg-blue-600 text-white font-black text-lg flex items-center justify-center shrink-0">
+            {{ current_institute.institute_name[:2]|upper if current_institute else 'SR' }}
+          </div>
+          <div>
+            <div class="text-xl font-extrabold text-slate-900 tracking-tight">
+              {{ current_institute.institute_name if current_institute else "Coaching Institute Portal" }}
+            </div>
+            <div class="text-xs font-medium text-slate-500 mt-0.5">
+              {{ course_meta.full_name }} · Continuous Academic Evaluation Record
+            </div>
+          </div>
+        </div>
 
-      <!-- Watermark / Header Accent -->
-      <div
-        class="absolute -top-10 -right-10 w-40 h-40 bg-[#188ace]/10 rounded-full blur-2xl pointer-events-none no-print">
+        <div class="sm:text-right">
+          <div class="text-3xl font-black text-slate-900">{{ overall_grade }}</div>
+          <div class="text-xs font-bold uppercase tracking-wider text-blue-700">{{ standing }}</div>
+        </div>
       </div>
 
-      <!-- Institutional Header -->
-      <div
-        class="border-b-2 border-black pb-6 mb-8 text-center sm:text-left flex flex-col sm:flex-row justify-between items-center gap-4">
+      <!-- Student & Batch Information Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 p-4 rounded-xl bg-slate-50 border border-slate-100 text-xs">
         <div>
-          <div class="flex items-center justify-center sm:justify-start gap-2 mb-1">
-            <span class="material-symbols-outlined text-3xl text-black">school</span>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-black tracking-tight uppercase">Academic Evaluation
-            </h1>
-          </div>
-          <!-- <p class="text-xs sm:text-sm text-gray-600 uppercase tracking-widest font-semibold">Official Cumulative Progress Report</p> -->
+          <span class="text-slate-400 block font-medium">Candidate Name</span>
+          <span class="font-extrabold text-slate-900 text-sm mt-0.5 block">{{ student_name }}</span>
         </div>
-        <div class="text-center sm:text-right border-t sm:border-t-0 sm:border-l border-gray-300 pt-3 sm:pt-0 sm:pl-6">
-          <p class="text-xs text-gray-500 font-semibold uppercase">Date of Issue</p>
-          <p class="text-sm font-bold text-black">{{ issue_date }}</p>
-          <p class="text-xs text-gray-500 mt-1">Ref ID: <span class="font-mono text-black">SRS-{{ roll_no }}-{{
-              record_count }}</span></p>
+        <div>
+          <span class="text-slate-400 block font-medium">Roll Number</span>
+          <span class="font-mono font-bold text-slate-900 text-sm mt-0.5 block">{{ roll_no }}</span>
         </div>
-      </div>
-
-      <!-- Student & Institutional Meta Grid -->
-      <div class="bg-[#f7f9fb] border border-gray-300 rounded-xl p-5 mb-8">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-          <div>
-            <span class="text-xs font-semibold text-gray-500 uppercase block">Student Name</span>
-            <span class="text-lg font-bold text-black">{{ student_name }}</span>
-          </div>
-          <div>
-            <span class="text-xs font-semibold text-gray-500 uppercase block">Roll Number</span>
-            <span class="text-lg font-bold text-black font-mono">{{ roll_no }}</span>
-          </div>
-          <div>
-            <span class="text-xs font-semibold text-gray-500 uppercase block">Evaluations Recorded</span>
-            <span class="text-lg font-bold text-black">{{ record_count }} Assessment{{ 's' if record_count != 1 else ''
-              }}</span>
-          </div>
-          <div>
-            <span class="text-xs font-semibold text-gray-500 uppercase block">Academic Standing</span>
-            <span
-              class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase mt-0.5
-              {% if overall_avg >= 80 %}bg-blue-100 text-blue-900 border border-blue-300{% elif overall_avg >= 60 %}bg-gray-100 text-gray-900 border border-gray-300{% else %}bg-red-100 text-red-900 border border-red-300{% endif %}">
-              {{ standing }}
-            </span>
-          </div>
+        <div>
+          <span class="text-slate-400 block font-medium">Evaluations Taken</span>
+          <span class="font-bold text-slate-900 text-sm mt-0.5 block">{{ record_count }} tests</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block font-medium">Cumulative Average</span>
+          <span class="font-black text-blue-700 text-sm mt-0.5 block">{{ overall_avg }}%</span>
         </div>
       </div>
 
-      <!-- Up-to-Date Subject Breakdown Table -->
-      <div class="mb-8 page-break-inside-avoid">
-        <h2 class="text-base font-bold text-black uppercase tracking-wider mb-3 flex items-center gap-2">
-          <span class="material-symbols-outlined text-lg">menu_book</span> Cumulative Subject Performance
-        </h2>
-        <div class="overflow-x-auto border border-black rounded-xl">
-          <table class="w-full text-left text-sm border-collapse">
-            <thead>
-              <tr class="bg-black text-white uppercase text-xs">
-                <th class="py-3 px-4 font-bold">Subject</th>
-                <th class="py-3 px-4 font-bold text-center">Evaluations</th>
-                <th class="py-3 px-4 font-bold text-center">Highest Score</th>
-                <th class="py-3 px-4 font-bold text-center">Up-to-Date Average</th>
-                <th class="py-3 px-4 font-bold text-center">Grade</th>
-                <th class="py-3 px-4 font-bold text-right">Status</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-300">
-              {% for key, stat in subject_stats.items() %}
-              <tr class="hover:bg-gray-50 transition-colors">
-                <td class="py-3 px-4 font-semibold text-black">{{ stat.name }}</td>
-                <td class="py-3 px-4 text-center font-mono text-gray-700">{{ record_count }}</td>
-                <td class="py-3 px-4 text-center font-mono text-gray-700">{{ stat.max }} / 100</td>
-                <td class="py-3 px-4 text-center font-bold text-black">{{ stat.avg }}%</td>
-                <td class="py-3 px-4 text-center">
-                  <span
-                    class="px-2 py-0.5 rounded font-extrabold text-xs
-                    {% if stat.avg >= 80 %}bg-blue-100 text-blue-800{% elif stat.avg >= 60 %}bg-gray-200 text-gray-800{% else %}bg-red-100 text-red-800{% endif %}">
-                    {{ stat.grade }}
-                  </span>
-                </td>
-                <td class="py-3 px-4 text-right font-medium text-xs text-gray-700">{{ stat.status }}</td>
-              </tr>
+      <!-- Subject Performance Table -->
+      <div class="mt-8">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Subject-Wise Evaluation Benchmark</h2>
+          <span class="text-[11px] text-slate-400">Maximum Marks: 100 per subject</span>
+        </div>
+
+        <table class="w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+          <thead class="bg-slate-100/80 text-slate-700 font-bold uppercase text-[10.5px]">
+            <tr class="border-b border-slate-200 text-left">
+              <th class="py-2.5 px-3">Subject</th>
+              <th class="py-2.5 px-3">Latest Score</th>
+              <th class="py-2.5 px-3">Best Score</th>
+              <th class="py-2.5 px-3">Continuous Average</th>
+              <th class="py-2.5 px-3">Grade</th>
+              <th class="py-2.5 px-3">Performance Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {% for subject in subject_stats %}
+            <tr class="text-slate-800">
+              <td class="py-3 px-3 font-bold">{{ subject.name }}</td>
+              <td class="py-3 px-3 font-mono font-semibold">{{ subject.latest }}</td>
+              <td class="py-3 px-3 font-mono font-semibold">{{ subject.max }}</td>
+              <td class="py-3 px-3 font-mono font-bold text-blue-700">{{ subject.avg }}%</td>
+              <td class="py-3 px-3 font-extrabold">{{ subject.grade }}</td>
+              <td class="py-3 px-3 font-medium text-slate-600">{{ subject.status }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Faculty Remarks Block -->
+      <div class="mt-6 p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+        <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Academic Assessment &amp; Faculty Remarks</div>
+        <p class="text-xs text-slate-800 mt-1 leading-relaxed">{{ remarks }}</p>
+      </div>
+
+      <!-- Historical Test Assessment Log -->
+      <div class="mt-8">
+        <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Detailed Test History</h3>
+        <table class="w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+          <thead class="bg-slate-50 text-slate-600 font-semibold text-[10.5px]">
+            <tr class="border-b border-slate-200 text-left">
+              <th class="py-2 px-3">Assessment</th>
+              {% for subject in subjects %}
+              <th class="py-2 px-3">{{ subject.label }}</th>
               {% endfor %}
-            </tbody>
-            <tfoot>
-              <tr class="bg-gray-100 border-t-2 border-black font-bold">
-                <td class="py-3 px-4 text-black uppercase">Cumulative Aggregate</td>
-                <td class="py-3 px-4 text-center font-mono text-gray-700">{{ record_count }} Total</td>
-                <td class="py-3 px-4 text-center text-gray-600">-</td>
-                <td class="py-3 px-4 text-center text-lg text-black">{{ overall_avg }}%</td>
-                <td class="py-3 px-4 text-center">
-                  <span class="px-3 py-1 rounded-full bg-black text-white text-xs font-bold">{{ overall_grade }}</span>
-                </td>
-                <td class="py-3 px-4 text-right text-xs uppercase tracking-wider text-black font-extrabold">{{ standing
-                  }}</td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-      </div>
-
-      <!-- Evaluation History Log -->
-      <div class="mb-8 page-break-inside-avoid">
-        <h2 class="text-base font-bold text-black uppercase tracking-wider mb-3 flex items-center gap-2">
-          <span class="material-symbols-outlined text-lg">history</span> Assessment Entry Log
-        </h2>
-        <div class="overflow-x-auto border border-gray-300 rounded-xl">
-          <table class="w-full text-left text-xs border-collapse">
-            <thead>
-              <tr class="bg-gray-100 border-b border-gray-300 text-gray-700 uppercase">
-                <th class="py-2.5 px-4 font-bold"># Entry</th>
-                <th class="py-2.5 px-4 font-bold text-center">Math</th>
-                <th class="py-2.5 px-4 font-bold text-center">English</th>
-                <th class="py-2.5 px-4 font-bold text-center">Chemistry</th>
-                <th class="py-2.5 px-4 font-bold text-center">Physics</th>
-                <th class="py-2.5 px-4 font-bold text-center">Total (400)</th>
-                <th class="py-2.5 px-4 font-bold text-right">Average %</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
-              {% for rec in records %}
-              <tr>
-                <td class="py-2 px-4 font-bold text-gray-800">Assessment #{{ loop.index }}</td>
-                <td class="py-2 px-4 text-center font-mono">{{ rec.math }}</td>
-                <td class="py-2 px-4 text-center font-mono">{{ rec.english }}</td>
-                <td class="py-2 px-4 text-center font-mono">{{ rec.chemistry }}</td>
-                <td class="py-2 px-4 text-center font-mono">{{ rec.physics }}</td>
-                <td class="py-2 px-4 text-center font-bold font-mono">{{ rec.total }}</td>
-                <td class="py-2 px-4 text-right font-bold text-black">{{ rec.avg }}%</td>
-              </tr>
+              <th class="py-2 px-3 font-bold">Total Marks</th>
+              <th class="py-2 px-3 font-bold">Average</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 font-mono">
+            {% for rec in records %}
+            <tr class="text-slate-700">
+              <td class="py-2 px-3 font-sans font-medium">Test #{{ loop.index }}</td>
+              {% for score in rec.scores %}
+              <td class="py-2 px-3">{{ score.score }}</td>
               {% endfor %}
-            </tbody>
-          </table>
-        </div>
+              <td class="py-2 px-3 font-bold text-slate-900">{{ rec.total }}</td>
+              <td class="py-2 px-3 font-bold text-blue-700">{{ rec.avg }}%</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
       </div>
 
-      <!-- Remarks & Assessment Summary Box -->
-      <div class="bg-gray-50 border border-gray-300 rounded-xl p-5 mb-10 page-break-inside-avoid">
-        <h3 class="text-xs font-extrabold text-gray-500 uppercase tracking-widest mb-1">Academic Evaluation & Remarks
-        </h3>
-        <p class="text-sm font-medium text-gray-800 leading-relaxed">{{ remarks }}</p>
-      </div>
-
-      <!-- Signatures Footer Section -->
-      <div
-        class="border-t-2 border-dashed border-gray-400 pt-8 mt-12 grid grid-cols-2 gap-8 text-center page-break-inside-avoid">
+      <!-- Official Signatures & Issue Date -->
+      <div class="mt-12 pt-8 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between text-xs text-slate-500 gap-6">
         <div>
-          <div class="h-10 flex items-end justify-center mb-1">
-            <span class="font-serif italic text-gray-500 text-sm">Class Instructor Signature</span>
-          </div>
-          <div class="border-t border-black pt-1 max-w-[200px] mx-auto">
-            <p class="text-xs font-bold text-black uppercase">Class Evaluator</p>
-            <!-- <p class="text-[11px] text-gray-500">Student Record System</p> -->
-          </div>
+          <div>Issue Date: <strong class="text-slate-700">{{ issue_date }}</strong></div>
+          <div>Authorized By: <span class="font-medium text-slate-700">{{ current_institute.owner_name if current_institute else teacher_email }}</span></div>
         </div>
 
-        <div>
-          <div class="h-10 flex items-end justify-center mb-1">
-            <span class="font-serif italic text-gray-500 text-sm">Institutional Seal & Sign</span>
+        <div class="flex items-center gap-12 sm:gap-16">
+          <div class="text-center">
+            <div class="h-10 border-b border-slate-300 w-28 mx-auto"></div>
+            <span class="text-[10px] uppercase font-bold text-slate-400 mt-1 block">Course Coordinator</span>
           </div>
-          <div class="border-t border-black pt-1 max-w-[200px] mx-auto">
-            <p class="text-xs font-bold text-black uppercase">Principal</p>
-            <!-- <p class="text-[11px] text-gray-500">Authorized Signatory</p> -->
+          <div class="text-center">
+            <div class="h-10 border-b border-slate-300 w-28 mx-auto"></div>
+            <span class="text-[10px] uppercase font-bold text-slate-400 mt-1 block">Principal / Director</span>
           </div>
         </div>
       </div>
 
-      <!-- Footer Disclaimer -->
-      <!-- <div class="mt-8 pt-4 border-t border-gray-200 text-center text-[10px] text-gray-400 uppercase tracking-wider">
-        Computer Generated Student Progress Report Card • Validated by {{ user_email }}
-      </div> -->
-
-    </div>
+    </article>
   </main>
 
+  <script>
+    lucide.createIcons();
+  </script>
 </body>
-
 </html>

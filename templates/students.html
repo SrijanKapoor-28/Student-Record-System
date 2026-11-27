@@ -1,0 +1,445 @@
+{% extends "base.html" %}
+{% set nav = "students" %}
+{% block title %}Student Directory · Coaching Institute Portal{% endblock %}
+{% block breadcrumb %}Students{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- Header & Primary SaaS Actions -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Student Directory</h1>
+      <p class="text-xs md:text-sm text-slate-500 mt-0.5">
+        Manage student enrollments, track stream distributions, and review continuous evaluation performance.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2.5">
+      <a href="{{ url_for('export_students_csv') }}" class="btn-secondary" title="Export full student roster to CSV">
+        <i data-lucide="download" class="w-4 h-4 text-slate-500"></i>
+        <span>Export CSV</span>
+      </a>
+      {% if can_add_student %}
+        <button type="button" onclick="openModal('addStudentModal')" class="btn-primary">
+          <i data-lucide="user-plus" class="w-4 h-4"></i>
+          <span>Add Student</span>
+        </button>
+      {% else %}
+        <button type="button" class="btn-primary opacity-60 cursor-not-allowed" title="Student capacity limit reached. Upgrade plan to add more.">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+          <span>Capacity Limit Reached</span>
+        </button>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Summary Metric Strip -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3.5">
+    <div class="saas-card p-3.5 flex flex-col justify-between">
+      <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Enrolled</span>
+      <div class="mt-2 flex items-baseline justify-between">
+        <span class="text-2xl font-extrabold text-slate-900">{{ total_students }}</span>
+        {% if student_limit %}
+          <span class="text-[11px] text-slate-400 font-medium">/ {{ student_limit }} cap</span>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if not active_course or active_course == 'JEE' %}
+    <div class="saas-card p-3.5 flex flex-col justify-between">
+      <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">JEE Engineering</span>
+      <div class="mt-2 flex items-baseline justify-between">
+        <span class="text-2xl font-extrabold text-indigo-700">{{ jee_count }}</span>
+        <span class="badge badge-jee text-[10px]">JEE</span>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if not active_course or active_course == 'NEET' %}
+    <div class="saas-card p-3.5 flex flex-col justify-between">
+      <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">NEET Medical</span>
+      <div class="mt-2 flex items-baseline justify-between">
+        <span class="text-2xl font-extrabold text-teal-700">{{ neet_count }}</span>
+        <span class="badge badge-neet text-[10px]">NEET</span>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="saas-card p-3.5 flex flex-col justify-between">
+      <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Top Performers</span>
+      <div class="mt-2 flex items-baseline justify-between">
+        <span class="text-2xl font-extrabold text-emerald-600">{{ top_count }}</span>
+        <span class="text-[11px] text-slate-400 font-medium">&ge; 80% avg</span>
+      </div>
+    </div>
+
+    <div class="saas-card p-3.5 flex flex-col justify-between col-span-2 sm:col-span-1">
+      <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Class Average</span>
+      <div class="mt-2 flex items-baseline justify-between">
+        <span class="text-2xl font-extrabold text-blue-600">{{ overall_mean }}%</span>
+        <span class="text-[11px] text-slate-400 font-medium">Batch mean</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter & Search Toolbar -->
+  <div class="saas-card p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    
+    <!-- Left: Stream Tabs & Performance Bands -->
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- Stream Filters -->
+      <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-semibold">
+        {% if active_course == 'JEE' %}
+          <span class="px-3 py-1.5 rounded-md bg-white text-indigo-700 shadow-xs font-bold">
+            JEE Engineering ({{ jee_count }})
+          </span>
+        {% elif active_course == 'NEET' %}
+          <span class="px-3 py-1.5 rounded-md bg-white text-teal-700 shadow-xs font-bold">
+            NEET Medical ({{ neet_count }})
+          </span>
+        {% else %}
+          <a href="{{ url_for('students_directory', stream='ALL', band=current_band, q=search_query) }}" 
+             class="px-3 py-1.5 rounded-md transition {% if current_stream == 'ALL' %}bg-white text-slate-900 shadow-xs font-bold{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+            All Streams
+          </a>
+          <a href="{{ url_for('students_directory', stream='JEE', band=current_band, q=search_query) }}" 
+             class="px-3 py-1.5 rounded-md transition {% if current_stream == 'JEE' %}bg-white text-indigo-700 shadow-xs font-bold{% else %}text-slate-600 hover:text-indigo-700{% endif %}">
+            JEE ({{ jee_count }})
+          </a>
+          <a href="{{ url_for('students_directory', stream='NEET', band=current_band, q=search_query) }}" 
+             class="px-3 py-1.5 rounded-md transition {% if current_stream == 'NEET' %}bg-white text-teal-700 shadow-xs font-bold{% else %}text-slate-600 hover:text-teal-700{% endif %}">
+            NEET ({{ neet_count }})
+          </a>
+        {% endif %}
+      </div>
+
+      <div class="hidden sm:block h-5 w-px bg-slate-200"></div>
+
+      <!-- Performance Band Filter -->
+      <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-semibold">
+        <a href="{{ url_for('students_directory', stream=current_stream, band='all', q=search_query) }}"
+           class="px-2.5 py-1.5 rounded-md transition {% if current_band == 'all' %}bg-white text-slate-900 shadow-xs font-bold{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+          All Bands
+        </a>
+        <a href="{{ url_for('students_directory', stream=current_stream, band='top', q=search_query) }}"
+           class="px-2.5 py-1.5 rounded-md transition {% if current_band == 'top' %}bg-white text-emerald-700 shadow-xs font-bold{% else %}text-slate-600 hover:text-emerald-700{% endif %}">
+          Top (&ge;80%)
+        </a>
+        <a href="{{ url_for('students_directory', stream=current_stream, band='average', q=search_query) }}"
+           class="px-2.5 py-1.5 rounded-md transition {% if current_band == 'average' %}bg-white text-blue-700 shadow-xs font-bold{% else %}text-slate-600 hover:text-blue-700{% endif %}">
+          Average (50-79%)
+        </a>
+        <a href="{{ url_for('students_directory', stream=current_stream, band='attention', q=search_query) }}"
+           class="px-2.5 py-1.5 rounded-md transition {% if current_band == 'attention' %}bg-white text-rose-700 shadow-xs font-bold{% else %}text-slate-600 hover:text-rose-700{% endif %}">
+          Needs Attention
+        </a>
+      </div>
+    </div>
+
+    <!-- Right: Search Input -->
+    <form method="get" action="{{ url_for('students_directory') }}" class="flex items-center gap-2">
+      <input type="hidden" name="stream" value="{{ current_stream }}">
+      <input type="hidden" name="band" value="{{ current_band }}">
+      <div class="relative w-full sm:w-64">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none"></i>
+        <input type="search" name="q" value="{{ search_query }}" placeholder="Filter by name or roll..."
+               class="saas-input pl-9 pr-3 py-1.5 text-xs w-full">
+      </div>
+      <button type="submit" class="btn-secondary py-1.5 px-3 text-xs">Search</button>
+      {% if search_query or current_stream != 'ALL' or current_band != 'all' %}
+        <a href="{{ url_for('students_directory') }}" class="p-1.5 text-slate-400 hover:text-slate-600" title="Reset Filters">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </a>
+      {% endif %}
+    </form>
+  </div>
+
+  <!-- Student Directory Table Card -->
+  <div class="saas-card overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="saas-table">
+        <thead>
+          <tr>
+            <th class="w-24">Roll No</th>
+            <th>Student Name</th>
+            <th class="w-28">Stream</th>
+            <th class="w-32">Enrolled Date</th>
+            <th class="w-36">Academic Average</th>
+            <th class="w-32">Attendance</th>
+            <th class="w-28 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in students %}
+          <tr class="hover:bg-slate-50/80 transition cursor-pointer" onclick="if(!event.target.closest('button, a, select')) { window.location='{{ url_for('student_detail', roll_no=s.roll_no) }}'; }">
+            <!-- Roll Number -->
+            <td class="font-mono font-bold text-slate-700 text-xs">
+              {{ s.roll_no }}
+            </td>
+
+            <!-- Student Name with Initials Avatar -->
+            <td>
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full {% if s.course == 'JEE' %}bg-indigo-100 text-indigo-700{% else %}bg-teal-100 text-teal-700{% endif %} font-bold text-xs flex items-center justify-center shrink-0">
+                  {{ s.name[:2]|upper }}
+                </div>
+                <div class="min-w-0">
+                  <a href="{{ url_for('student_detail', roll_no=s.roll_no) }}" class="font-semibold text-slate-900 hover:text-blue-600 transition truncate block">
+                    {{ s.name }}
+                  </a>
+                  <div class="text-[11px] text-slate-400">
+                    {{ s.entry_count }} evaluation{% if s.entry_count != 1 %}s{% endif %} on record
+                  </div>
+                </div>
+              </div>
+            </td>
+
+            <!-- Course Stream Badge -->
+            <td>
+              {% if s.course == 'JEE' %}
+                <span class="badge badge-jee text-[11px]">JEE Mains/Adv</span>
+              {% else %}
+                <span class="badge badge-neet text-[11px]">NEET Medical</span>
+              {% endif %}
+            </td>
+
+            <!-- Enrolled Date -->
+            <td class="text-slate-500 text-xs">
+              {{ s.enrolled_date }}
+            </td>
+
+            <!-- Academic Average with Progress Bar -->
+            <td>
+              <div class="flex items-center gap-2.5">
+                <div class="w-16 h-2 rounded-full bg-slate-100 overflow-hidden shrink-0">
+                  <div class="h-full rounded-full {% if s.overall_avg >= 80 %}bg-emerald-500{% elif s.overall_avg >= 50 %}bg-blue-500{% else %}bg-rose-500{% endif %}"
+                       style="width: {{ [s.overall_avg, 100]|min }}%;"></div>
+                </div>
+                <span class="font-bold text-xs {% if s.overall_avg >= 80 %}text-emerald-700{% elif s.overall_avg >= 50 %}text-slate-800{% else %}text-rose-600{% endif %}">
+                  {{ s.overall_avg }}%
+                </span>
+              </div>
+            </td>
+
+            <!-- Attendance -->
+            <td>
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full {% if s.attendance_pct >= 85 %}bg-emerald-500{% elif s.attendance_pct >= 75 %}bg-amber-500{% else %}bg-rose-500{% endif %}"></span>
+                <span class="text-xs font-medium text-slate-700">{{ s.attendance_status }}</span>
+                <span class="text-[10.5px] text-slate-400">({{ s.attendance_pct }}%)</span>
+              </div>
+            </td>
+
+            <!-- Actions Menu -->
+            <td class="text-right">
+              <div class="relative inline-block text-left" onclick="event.stopPropagation()">
+                <button type="button" onclick="toggleDropdown('actionDrop_{{ loop.index }}')" 
+                        class="p-1.5 rounded-md hover:bg-slate-200/60 text-slate-500 hover:text-slate-800 transition">
+                  <i data-lucide="more-horizontal" class="w-4 h-4"></i>
+                </button>
+                
+                <div id="actionDrop_{{ loop.index }}" class="hidden absolute right-0 mt-1 w-44 bg-white border border-slate-200 rounded-xl shadow-lg py-1 z-30 text-xs text-left">
+                  <a href="{{ url_for('student_detail', roll_no=s.roll_no) }}" class="flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50">
+                    <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i>
+                    <span>View Profile</span>
+                  </a>
+                  <a href="{{ url_for('entermarks') }}" class="flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50">
+                    <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-slate-400"></i>
+                    <span>Enter Marks</span>
+                  </a>
+                  <a href="{{ url_for('report_card', roll_no=s.roll_no) }}" class="flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5 text-slate-400"></i>
+                    <span>Generate Report</span>
+                  </a>
+                  <div class="border-t border-slate-100 my-1"></div>
+                  <button type="button" onclick="openDeleteStudentModal('{{ s.name|escape }}', '{{ s.roll_no }}')" class="w-full flex items-center gap-2 px-3 py-2 text-rose-600 hover:bg-rose-50 text-left">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-500"></i>
+                    <span>Delete Student</span>
+                  </button>
+                </div>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" class="py-12 text-center">
+              <div class="max-w-sm mx-auto text-center space-y-2">
+                <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                  <i data-lucide="users" class="w-6 h-6"></i>
+                </div>
+                <div class="text-sm font-bold text-slate-800">No students found</div>
+                <p class="text-xs text-slate-500">
+                  {% if search_query or current_stream != 'ALL' or current_band != 'all' %}
+                    No student records match the active filter criteria. Try clearing search filters.
+                  {% else %}
+                    No students have been enrolled in your institute roster yet. Click "Add Student" to create your first enrollment.
+                  {% endif %}
+                </p>
+                {% if can_add_student and not (search_query or current_stream != 'ALL') %}
+                  <div class="pt-2">
+                    <button type="button" onclick="openModal('addStudentModal')" class="btn-primary text-xs">
+                      Add First Student
+                    </button>
+                  </div>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Table Footer with Roster Count Info -->
+    <div class="px-5 py-3 border-t border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between text-xs text-slate-500 gap-2">
+      <div>
+        Showing <span class="font-bold text-slate-700">{{ displayed_count }}</span> of <span class="font-bold text-slate-700">{{ total_students }}</span> registered students
+      </div>
+      <div class="flex items-center gap-2">
+        <span>Capacity: <strong class="text-slate-800">{{ total_students }}</strong>{% if student_limit %} / {{ student_limit }}{% endif %}</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ADD STUDENT MODAL -->
+<div id="addStudentModal" class="modal-backdrop hidden">
+  <div class="modal-card max-w-lg">
+    <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+          <i data-lucide="user-plus" class="w-4 h-4"></i>
+        </div>
+        <h3 class="font-bold text-slate-900 text-base">Add Student to Roster</h3>
+      </div>
+      <button type="button" onclick="closeModal('addStudentModal')" class="p-1.5 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <form method="post" action="{{ url_for('add_student') }}" class="p-6 space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div>
+        <label class="saas-label" for="add_student_name">Student Full Name <span class="text-rose-500">*</span></label>
+        <input type="text" id="add_student_name" name="student_name" required placeholder="e.g. Aarav Sharma" class="saas-input">
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="saas-label" for="add_roll_no">Roll Number / Student ID <span class="text-rose-500">*</span></label>
+          <input type="text" id="add_roll_no" name="roll_no" required placeholder="e.g. 101 / STU-01" class="saas-input font-mono">
+        </div>
+        <div>
+          <label class="saas-label" for="add_course">Enrolled Stream <span class="text-rose-500">*</span></label>
+          {% if active_course == 'JEE' %}
+            <input type="hidden" id="add_course" name="course" value="JEE">
+            <div class="h-10 px-3 flex items-center bg-indigo-50 border border-indigo-100 rounded-lg text-xs font-bold text-indigo-700">
+              JEE Engineering Stream
+            </div>
+          {% elif active_course == 'NEET' %}
+            <input type="hidden" id="add_course" name="course" value="NEET">
+            <div class="h-10 px-3 flex items-center bg-teal-50 border border-teal-100 rounded-lg text-xs font-bold text-teal-700">
+              NEET Medical Stream
+            </div>
+          {% else %}
+            <select id="add_course" name="course" class="saas-select" onchange="toggleSubjectInputs(this.value)">
+              <option value="JEE">JEE (Physics, Chem, Math)</option>
+              <option value="NEET">NEET (Physics, Chem, Bio)</option>
+            </select>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Optional Initial Marks Box -->
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-800 uppercase tracking-wider">Initial Evaluation Marks</span>
+          <span class="text-[11px] text-slate-400">Optional (0–100)</span>
+        </div>
+        
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="text-[11px] font-semibold text-slate-600 block mb-1">Physics</label>
+            <input type="number" name="physics" min="0" max="100" step="0.5" placeholder="0–100" class="saas-input text-xs py-1.5">
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-600 block mb-1">Chemistry</label>
+            <input type="number" name="chemistry" min="0" max="100" step="0.5" placeholder="0–100" class="saas-input text-xs py-1.5">
+          </div>
+          {% if active_course != 'NEET' %}
+          <div id="mathInputWrap">
+            <label class="text-[11px] font-semibold text-slate-600 block mb-1">Mathematics</label>
+            <input type="number" name="mathematics" min="0" max="100" step="0.5" placeholder="0–100" class="saas-input text-xs py-1.5">
+          </div>
+          {% endif %}
+          {% if active_course != 'JEE' %}
+          <div id="bioInputWrap" {% if not active_course %}class="hidden"{% endif %}>
+            <label class="text-[11px] font-semibold text-slate-600 block mb-1">Biology</label>
+            <input type="number" name="biology" min="0" max="100" step="0.5" placeholder="0–100" class="saas-input text-xs py-1.5">
+          </div>
+          {% endif %}
+        </div>
+        <p class="text-[10.5px] text-slate-400">If omitted, evaluation test records can be recorded later via Add Marks.</p>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button type="button" onclick="closeModal('addStudentModal')" class="btn-secondary">Cancel</button>
+        <button type="submit" class="btn-primary">Enroll Student</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- DELETE CONFIRMATION MODAL -->
+<div id="deleteStudentConfirmModal" class="modal-backdrop">
+  <div class="modal-content max-w-md p-6 space-y-4">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+        <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <h3 class="font-bold text-slate-900 text-base">Delete Student Record</h3>
+        <p class="text-xs text-slate-500 mt-0.5">This action cannot be undone.</p>
+      </div>
+    </div>
+    
+    <p class="text-xs text-slate-600 leading-relaxed" id="deleteStudentModalDesc">
+      Are you sure you want to permanently remove this student and all associated test evaluations?
+    </p>
+
+    <div class="flex items-center justify-end gap-2 pt-2">
+      <button type="button" onclick="closeModal('deleteStudentConfirmModal')" class="btn-secondary">Cancel</button>
+      <form id="deleteStudentForm" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn-danger">Delete Permanently</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function toggleSubjectInputs(course) {
+    const mathWrap = document.getElementById('mathInputWrap');
+    const bioWrap = document.getElementById('bioInputWrap');
+    if (course === 'NEET') {
+      mathWrap.classList.add('hidden');
+      bioWrap.classList.remove('hidden');
+    } else {
+      mathWrap.classList.remove('hidden');
+      bioWrap.classList.add('hidden');
+    }
+  }
+
+  function openDeleteStudentModal(name, roll) {
+    document.getElementById('deleteStudentModalDesc').textContent = 
+      'Are you sure you want to delete student "' + name + '" (Roll: ' + roll + ')? All performance history and report card records for this roll will be removed.';
+    document.getElementById('deleteStudentForm').action = '/delete-student/' + encodeURIComponent(roll);
+    openModal('deleteStudentConfirmModal');
+  }
+</script>
+{% endblock %}

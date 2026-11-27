@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% set nav = "reports" %}
+{% block title %}Academic Reports &amp; Merit List · Coaching Institute Portal{% endblock %}
+{% block breadcrumb %}Reports{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Academic Reports &amp; Merit Lists</h1>
+      <p class="text-xs md:text-sm text-slate-500 mt-0.5">
+        Batch rankings, standing percentiles, and printable official student progress report cards.
+      </p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <button type="button" onclick="window.print()" class="btn-secondary">
+        <i data-lucide="printer" class="w-4 h-4 text-slate-500"></i>
+        <span>Print Merit List</span>
+      </button>
+      <a href="{{ url_for('students_directory') }}" class="btn-primary">
+        <i data-lucide="users" class="w-4 h-4"></i>
+        <span>Student Directory</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Stream Filter Tabs -->
+  <div class="saas-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-semibold">
+      {% if active_course == 'JEE' %}
+        <span class="px-3 py-1.5 rounded-md bg-white text-indigo-700 shadow-xs font-bold">
+          JEE Merit Standings ({{ jee_merit|length }})
+        </span>
+      {% elif active_course == 'NEET' %}
+        <span class="px-3 py-1.5 rounded-md bg-white text-teal-700 shadow-xs font-bold">
+          NEET Merit Standings ({{ neet_merit|length }})
+        </span>
+      {% else %}
+        <a href="{{ url_for('reports_hub', stream='ALL') }}" 
+           class="px-3 py-1.5 rounded-md transition {% if current_stream == 'ALL' %}bg-white text-slate-900 shadow-xs font-bold{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+          Combined Merit List
+        </a>
+        <a href="{{ url_for('reports_hub', stream='JEE') }}" 
+           class="px-3 py-1.5 rounded-md transition {% if current_stream == 'JEE' %}bg-white text-indigo-700 shadow-xs font-bold{% else %}text-slate-600 hover:text-indigo-700{% endif %}">
+          JEE Ranks ({{ jee_merit|length }})
+        </a>
+        <a href="{{ url_for('reports_hub', stream='NEET') }}" 
+           class="px-3 py-1.5 rounded-md transition {% if current_stream == 'NEET' %}bg-white text-teal-700 shadow-xs font-bold{% else %}text-slate-600 hover:text-teal-700{% endif %}">
+          NEET Ranks ({{ neet_merit|length }})
+        </a>
+      {% endif %}
+    </div>
+
+    <div class="text-xs text-slate-400">
+      Sorted strictly by academic assessment percentage
+    </div>
+  </div>
+
+  <!-- Merit Leaderboard Card -->
+  <div class="saas-card overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+          <i data-lucide="award" class="w-4 h-4"></i>
+        </div>
+        <h2 class="font-bold text-slate-900 text-sm">
+          {% if current_stream == 'JEE' %}JEE Batch Merit Standings
+          {% elif current_stream == 'NEET' %}NEET Batch Merit Standings
+          {% else %}Institute-Wide Combined Merit Standings{% endif %}
+        </h2>
+      </div>
+      <span class="text-xs text-slate-500">{{ merit_list|length }} candidates ranked</span>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="saas-table">
+        <thead>
+          <tr>
+            <th class="w-20 text-center">Rank</th>
+            <th class="w-24">Roll No</th>
+            <th>Candidate Name</th>
+            <th class="w-28">Stream</th>
+            <th class="w-32 text-right">Academic Average</th>
+            <th class="w-32">Standing</th>
+            <th class="w-40 text-right">Progress Report</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for student in merit_list %}
+          <tr class="hover:bg-slate-50/80 transition">
+            <!-- Rank Badge -->
+            <td class="text-center font-bold">
+              {% if loop.index == 1 %}
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-100 text-amber-800 font-extrabold text-xs shadow-xs">1</span>
+              {% elif loop.index == 2 %}
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-200 text-slate-700 font-extrabold text-xs shadow-xs">2</span>
+              {% elif loop.index == 3 %}
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-700/20 text-amber-900 font-extrabold text-xs shadow-xs">3</span>
+              {% else %}
+                <span class="text-slate-400 font-semibold text-xs font-mono">#{{ loop.index }}</span>
+              {% endif %}
+            </td>
+
+            <!-- Roll No -->
+            <td class="font-mono text-xs font-bold text-slate-700">
+              {{ student.roll_no }}
+            </td>
+
+            <!-- Candidate Name -->
+            <td>
+              <div class="font-semibold text-slate-900 text-xs">{{ student.name }}</div>
+            </td>
+
+            <!-- Stream -->
+            <td>
+              {% if student.course == 'JEE' %}
+                <span class="badge badge-jee text-[10.5px]">JEE</span>
+              {% else %}
+                <span class="badge badge-neet text-[10.5px]">NEET</span>
+              {% endif %}
+            </td>
+
+            <!-- Academic Average -->
+            <td class="text-right">
+              <span class="font-extrabold text-xs text-slate-900">{{ student.avg }}%</span>
+            </td>
+
+            <!-- Standing -->
+            <td>
+              {% if student.avg >= 80 %}
+                <span class="badge badge-success text-[10.5px]">Distinction</span>
+              {% elif student.avg >= 60 %}
+                <span class="badge badge-info text-[10.5px]">First Division</span>
+              {% elif student.avg >= 35 %}
+                <span class="badge badge-neutral text-[10.5px]">Pass</span>
+              {% else %}
+                <span class="badge badge-danger text-[10.5px]">Remedial</span>
+              {% endif %}
+            </td>
+
+            <!-- Action -->
+            <td class="text-right">
+              <a href="{{ url_for('report_card', roll_no=student.roll_no) }}" 
+                 class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 hover:bg-blue-100 font-semibold text-xs transition">
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                <span>Report Card</span>
+              </a>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" class="py-12 text-center text-xs text-slate-500">
+              No evaluation tests recorded for this stream yet. Record test marks to generate rank standings.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+

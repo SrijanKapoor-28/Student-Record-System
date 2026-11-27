@@ -1,0 +1,103 @@
+{% extends "portal_base.html" %}
+{% set portal_nav = "submit" %}
+{% block title %}Submit Payment Details · {{ institute.institute_name }}{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-extrabold text-[#0b1f3a]">Submit Payment Details</h1>
+      <p class="mt-1 text-sm text-[#5c6b80]">
+        Enter your PhonePe / UPI transaction details below. Our administration team will manually verify the transaction before activating your institute dashboard.
+      </p>
+    </div>
+    <a href="{{ url_for('sub.payment_page') }}" class="btn-ghost text-center">Back to QR</a>
+  </div>
+
+  <div class="mt-6 panel p-5 bg-[#f8fafc]">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+      <div>
+        <div class="text-xs text-[#5c6b80]">Institute</div>
+        <div class="font-bold text-[#0b1f3a] truncate">{{ institute.institute_name }}</div>
+      </div>
+      <div>
+        <div class="text-xs text-[#5c6b80]">Plan</div>
+        <div class="font-bold text-[#1d4e89]">{{ subscription.plan_name }} ({{ subscription.billing_cycle|capitalize }})</div>
+      </div>
+      <div>
+        <div class="text-xs text-[#5c6b80]">Reference</div>
+        <div class="font-mono font-bold text-[#0b1f3a]">{{ subscription.payment_reference }}</div>
+      </div>
+      <div>
+        <div class="text-xs text-[#5c6b80]">Expected Amount</div>
+        <div class="font-extrabold text-[#0b1f3a]">{{ format_inr(subscription.expected_amount) }}</div>
+      </div>
+    </div>
+  </div>
+
+  {% if error %}
+  <div class="mt-5 rounded-xl border border-[#fca5a5] bg-[#fef2f2] text-[#b42318] px-4 py-3 text-sm font-semibold">
+    {{ error }}
+  </div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('sub.payment_submit') }}" enctype="multipart/form-data" class="mt-6 panel p-6 sm:p-8 space-y-5">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="transaction_id" class="block text-sm font-semibold mb-1.5">UPI Transaction ID / UTR Number *</label>
+        <input id="transaction_id" name="transaction_id" type="text" required class="field font-mono uppercase"
+               placeholder="e.g. 431612345678" value="{{ form_data.transaction_id }}">
+        <p class="mt-1 text-xs text-[#5c6b80]">Must be unique. Duplicate UTRs are rejected.</p>
+      </div>
+      <div>
+        <label for="amount_paid" class="block text-sm font-semibold mb-1.5">Amount Paid (INR) *</label>
+        <input id="amount_paid" name="amount_paid" type="number" step="0.01" min="1" required class="field"
+               value="{{ form_data.amount_paid }}">
+        <p class="mt-1 text-xs text-[#5c6b80]">Must match exact plan amount: {{ format_inr(subscription.expected_amount) }}</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="payment_date" class="block text-sm font-semibold mb-1.5">Payment Date *</label>
+        <input id="payment_date" name="payment_date" type="date" required class="field"
+               value="{{ form_data.payment_date }}">
+      </div>
+      <div>
+        <label for="payment_time" class="block text-sm font-semibold mb-1.5">Payment Time *</label>
+        <input id="payment_time" name="payment_time" type="time" required class="field"
+               value="{{ form_data.payment_time }}">
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="payer_name" class="block text-sm font-semibold mb-1.5">Payer Name *</label>
+        <input id="payer_name" name="payer_name" type="text" required class="field"
+               placeholder="Name shown in UPI app" value="{{ form_data.payer_name }}">
+      </div>
+      <div>
+        <label for="payer_upi_id" class="block text-sm font-semibold mb-1.5">Payer UPI ID <span class="text-xs font-normal text-[#5c6b80]">(optional)</span></label>
+        <input id="payer_upi_id" name="payer_upi_id" type="text" class="field"
+               placeholder="example@ybl" value="{{ form_data.payer_upi_id }}">
+      </div>
+    </div>
+
+    <div>
+      <label for="screenshot" class="block text-sm font-semibold mb-1.5">Payment Screenshot <span class="text-xs font-normal text-[#5c6b80]">(optional · PNG, JPG, JPEG, WEBP up to 5 MB)</span></label>
+      <input id="screenshot" name="screenshot" type="file" accept=".png,.jpg,.jpeg,.webp"
+             class="block w-full text-sm text-[#5c6b80] file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[#e8eef6] file:text-[#0b1f3a] hover:file:bg-[#d5deea]">
+      <p class="mt-1.5 text-xs text-[#5c6b80]">
+        Note: Screenshots help administrative review only. Activation occurs only after verifying the actual UTR and amount in our PhonePe / bank statement.
+      </p>
+    </div>
+
+    <div class="pt-3 border-t border-[#e8eef6] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <span class="text-xs text-[#5c6b80]">Status will be set to <strong>PENDING_VERIFICATION</strong> upon submission.</span>
+      <button type="submit" class="btn-navy">Submit Payment for Verification</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+

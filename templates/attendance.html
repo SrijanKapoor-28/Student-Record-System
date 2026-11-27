@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% set nav = "attendance" %}
+{% block title %}Daily Attendance Tracker · Coaching Institute Portal{% endblock %}
+{% block breadcrumb %}Attendance{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- Header & Primary SaaS Actions -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Daily Attendance Tracker</h1>
+      <p class="text-xs md:text-sm text-slate-500 mt-0.5">
+        Log classroom and lecture attendance for JEE &amp; NEET coaching batches.
+      </p>
+    </div>
+  </div>
+
+  <!-- Metric Strip -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+    <div class="saas-card p-3.5 flex flex-col justify-between">
+      <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Attendance Rate</span>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-extrabold text-blue-600">{{ summary.percentage }}%</span>
+        <span class="badge badge-info text-[10px]">Average</span>
+      </div>
+    </div>
+
+    <div class="saas-card p-3.5 flex flex-col justify-between">
+      <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Present Today</span>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-extrabold text-emerald-600">{{ summary.present }}</span>
+        <span class="badge badge-success text-[10.5px]">Present</span>
+      </div>
+    </div>
+
+    <div class="saas-card p-3.5 flex flex-col justify-between">
+      <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Late Arrivals</span>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-extrabold text-amber-600">{{ summary.late }}</span>
+        <span class="badge badge-warning text-[10.5px]">Late</span>
+      </div>
+    </div>
+
+    <div class="saas-card p-3.5 flex flex-col justify-between">
+      <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Absent</span>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-extrabold text-rose-600">{{ summary.absent }}</span>
+        <span class="badge badge-danger text-[10.5px]">Absent</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toolbar: Date Picker & Stream Switcher -->
+  <div class="saas-card p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <!-- Stream Switcher Tabs -->
+    <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-semibold">
+      <a href="{{ url_for('attendance_view', stream='JEE', date=selected_date) }}" 
+         class="px-3 py-1.5 rounded-md transition {% if selected_stream == 'JEE' %}bg-white text-indigo-700 shadow-xs font-bold{% else %}text-slate-600 hover:text-indigo-700{% endif %}">
+        JEE Batch Attendance
+      </a>
+      <a href="{{ url_for('attendance_view', stream='NEET', date=selected_date) }}" 
+         class="px-3 py-1.5 rounded-md transition {% if selected_stream == 'NEET' %}bg-white text-teal-700 shadow-xs font-bold{% else %}text-slate-600 hover:text-teal-700{% endif %}">
+        NEET Batch Attendance
+      </a>
+    </div>
+
+    <!-- Date Selector Form -->
+    <form method="get" action="{{ url_for('attendance_view') }}" class="flex items-center gap-2">
+      <input type="hidden" name="stream" value="{{ selected_stream }}">
+      <div class="flex items-center gap-2">
+        <label for="att_date" class="text-xs font-semibold text-slate-600">Date:</label>
+        <input type="date" id="att_date" name="date" value="{{ selected_date }}" 
+               class="saas-input py-1.5 text-xs font-medium" onchange="this.form.submit()">
+      </div>
+      <button type="submit" class="btn-secondary py-1.5 px-3 text-xs">Load Date</button>
+    </form>
+  </div>
+
+  <!-- Attendance Checklist Form -->
+  <form method="post" action="{{ url_for('save_attendance') }}" class="saas-card overflow-hidden">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="stream" value="{{ selected_stream }}">
+    <input type="hidden" name="date" value="{{ selected_date }}">
+
+    <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-bold text-slate-800 uppercase tracking-wider">Attendance Roll Sheet</span>
+        <span class="badge {% if selected_stream == 'JEE' %}badge-jee{% else %}badge-neet{% endif %} text-[10.5px]">
+          {{ selected_stream }} Stream
+        </span>
+        <span class="text-xs text-slate-500">· Date: <strong class="text-slate-700">{{ selected_date }}</strong></span>
+      </div>
+
+      <!-- Quick Mass Actions -->
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="setAllAttendance('Present')" class="text-xs font-semibold text-emerald-700 hover:underline">
+          Mark All Present
+        </button>
+        <span class="text-slate-300">|</span>
+        <button type="button" onclick="setAllAttendance('Absent')" class="text-xs font-semibold text-rose-600 hover:underline">
+          Mark All Absent
+        </button>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="saas-table">
+        <thead>
+          <tr>
+            <th class="w-24">Roll No</th>
+            <th>Student Name</th>
+            <th class="w-72">Attendance Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for student in roster %}
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="font-mono font-bold text-slate-700 text-xs">
+              {{ student.roll_no }}
+            </td>
+            <td>
+              <div class="font-semibold text-slate-900 text-xs">{{ student.name }}</div>
+            </td>
+            <td>
+              <div class="flex items-center gap-4 text-xs font-medium">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-emerald-700">
+                  <input type="radio" name="status_{{ student.roll_no }}" value="Present" class="att-radio accent-emerald-600"
+                         {% if student.status == 'Present' %}checked{% endif %}>
+                  <span>Present</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-amber-700">
+                  <input type="radio" name="status_{{ student.roll_no }}" value="Late" class="att-radio accent-amber-600"
+                         {% if student.status == 'Late' %}checked{% endif %}>
+                  <span>Late</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-rose-700">
+                  <input type="radio" name="status_{{ student.roll_no }}" value="Absent" class="att-radio accent-rose-600"
+                         {% if student.status == 'Absent' %}checked{% endif %}>
+                  <span>Absent</span>
+                </label>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="3" class="py-10 text-center text-xs text-slate-500">
+              No students enrolled in {{ selected_stream }} stream yet. Enroll students via Student Directory first.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if roster %}
+    <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50/50 flex items-center justify-between">
+      <span class="text-xs text-slate-500">Total: <strong class="text-slate-800">{{ roster|length }}</strong> enrolled students</span>
+      <button type="submit" class="btn-primary">
+        <i data-lucide="check-circle" class="w-4 h-4"></i>
+        <span>Save Daily Attendance</span>
+      </button>
+    </div>
+    {% endif %}
+  </form>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function setAllAttendance(status) {
+    document.querySelectorAll('.att-radio').forEach((radio) => {
+      if (radio.value === status) {
+        radio.checked = true;
+      }
+    });
+  }
+</script>
+{% endblock %}
+
